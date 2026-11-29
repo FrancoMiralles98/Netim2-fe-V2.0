@@ -1,5 +1,6 @@
 import type { ApplyBuffResponse, BuyEquipmentSlotResponse, CharacterSession, CharacterSummary, DiscardInventoryItemResponse, EquipItemResponse, GameConfigResponse, IncreaseCharacterAttributeResponse, MergeInventoryItemsResponse, MoveInventoryItemResponse, OpenChestResponse, SelectEquipmentResponse, SplitInventoryItemResponse, UnequipItemResponse, UsePotionResponse, UseReservePotionResponse } from "netim2-shared";
 import type { SessionEndReason } from "./session-end-reason.type";
+import type { UpgradeForgeItemResponse } from "netim2-shared";
 import type { QuickHealResponse } from "netim2-shared";
 import type { ClaimMissionResponse, SelectCharacterSpecialityResponse } from "netim2-shared";
 import type { CharacterFightResultResponse } from "netim2-shared";
@@ -8,6 +9,7 @@ import type { BuyShopItemResponse, SellShopItemResponse } from "netim2-shared";
 
 
 export interface CharacterSessionContextValue {
+    applyForgeUpgradeResponse: (characterId: string, response: UpgradeForgeItemResponse) => void;
     applyShopSaleResponse: (characterId: string, response: SellShopItemResponse) => void;
     applyShopPurchaseResponse: (characterId: string, response: BuyShopItemResponse) => void;
     historyRewardClaims: Record<string, ClaimHistoryRewardsResponse>;

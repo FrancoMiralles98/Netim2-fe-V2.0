@@ -33,11 +33,12 @@ interface UpgradeElements {
     endingDuration?: number;
     liftDistance: number;
     onComplete: () => void;
+    onEndingStart?: () => void;
 }
 
 export const createLowLevelUpgradeAnimation = ({
     root, moving, intact, image, silhouette, cuts, fragments, canvas, backdrop,
-    preparationDuration, endingDuration, liftDistance, onComplete, tier, skipPreparation = false,
+    preparationDuration, endingDuration, liftDistance, onComplete, onEndingStart, tier, skipPreparation = false,
 }: UpgradeElements): LowLevelUpgradeAnimation => {
     const context = canvas.getContext("2d");
     const backContext = backdrop?.getContext("2d");
@@ -179,6 +180,7 @@ export const createLowLevelUpgradeAnimation = ({
         else elapsed = Math.min(prepareMs, elapsed + delta);
         if (!ending && elapsed >= prepareMs && result !== "pending") {
             ending = result;
+            onEndingStart?.();
             // Carry overshoot into the ending so the original success timing is unchanged.
             endingElapsed = motion.matches ? endingMs() : Math.max(0, previousElapsed + delta - prepareMs);
             if (ending === "protected-failure") {

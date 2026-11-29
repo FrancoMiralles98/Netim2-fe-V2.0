@@ -3,6 +3,7 @@ import { InventoryItemTooltip } from "../../inventory/components/InventoryItemTo
 import { InventoryItemVisual } from "../../inventory/components/InventoryItemVisual";
 import { ForgeSuccessChance } from "./ForgeSuccessChance";
 import { ForgeDurability } from "./ForgeDurability";
+import { countForgeMaterial } from "../forge-resources";
 
 const numberFormatter = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
 
@@ -26,17 +27,36 @@ interface ForgePreviewProps {
     preview: PreviewForgeUpgradeResponse;
     character: CharacterSession;
     onRemove: () => void;
+    onUpgrade: () => void;
+    isPending: boolean;
+    hideCurrentItem?: boolean;
+    protectedFromDestruction?: boolean;
 }
 
-export const ForgePreview = ({ item, preview, character, onRemove }: ForgePreviewProps) => (
+export const ForgePreview = ({ item, preview, character, onRemove, onUpgrade, isPending, hideCurrentItem = false, protectedFromDestruction = false }: ForgePreviewProps) => (
     <>
-        <div className="forge-current-item" role="group" aria-label="Ítem colocado en el yunque">
-            <ForgeItem item={item} character={character} onRemove={onRemove} />
-        </div>
+        {!hideCurrentItem && (
+            <div className="forge-current-item" role="group" aria-label="Ítem colocado en el yunque">
+                <ForgeItem item={item} character={character} onRemove={onRemove} />
+            </div>
+        )}
         <div className="forge-upgrade-arrow" aria-hidden="true" />
         <div className="forge-next-item" role="group" aria-label={`Vista previa de mejora a +${preview.targetUpgradeLv}`}>
             <ForgeItem item={preview.item} character={character} />
         </div>
+        {(protectedFromDestruction || preview.chances.destruction > 0) && (
+            <p className={`forge-break-risk ${protectedFromDestruction ? "text-green-400" : "text-red-400"}`}>
+                {protectedFromDestruction ? "El ítem está protegido de romperse" : "El ítem puede romperse"}
+                <span
+                    aria-hidden="true"
+                    className={`shrink-0 bg-current ${protectedFromDestruction ? "size-[14px]" : "size-5"}`}
+                    style={{
+                        mask: `url('/herrero/${protectedFromDestruction ? "shield" : "weapon-broken"}.png') center / contain no-repeat`,
+                        WebkitMask: `url('/herrero/${protectedFromDestruction ? "shield" : "weapon-broken"}.png') center / contain no-repeat`,
+                    }}
+                />
+            </p>
+        )}
         <section className="forge-preview-details" aria-label="Requisitos y probabilidades de mejora">
             <p className="flex items-center justify-between gap-2">
                 Costo:
@@ -50,7 +70,7 @@ export const ForgePreview = ({ item, preview, character, onRemove }: ForgePrevie
                 {preview.materials.length === 0 ? <p className="whitespace-nowrap text-xs text-stone-300">Sin materiales necesarios.</p> : (
                     <ul className="custom-scrollbar flex h-full min-w-0 items-center gap-3 overflow-x-auto">
                         {preview.materials.map(material => {
-                            const available = character.inventario.reduce((total, entry) => total + (entry.idItem === material.item.idItem ? (entry.type === "utility" ? entry.cantidad : 1) : 0), 0);
+                            const available = countForgeMaterial(character.inventario, material.item.idItem);
                             return (
                                 <li key={material.item.idItem} aria-label={material.item.name} className="flex shrink-0 flex-col items-center gap-1">
                                     <div className="size-8 shrink-0 bg-[url('/game/inventory/bg_item.png')]">
@@ -66,8 +86,8 @@ export const ForgePreview = ({ item, preview, character, onRemove }: ForgePrevie
                 )}
             </div>
             <ForgeSuccessChance chance={preview.chances.success} />
-            <ForgeDurability current={preview.durability.current} max={preview.durability.max} />
-            <button type="button" className="forge-durability__upgrade">Mejorar</button>
+            <ForgeDurability current={preview.durability.current} max={preview.durability.max} durabilityLossChance={preview.chances.durabilityLoss} />
+            <button type="button" className="forge-durability__upgrade disabled:cursor-wait disabled:opacity-60" disabled={isPending} onClick={onUpgrade}>Mejorar</button>
         </section>
     </>
 );

@@ -1,4 +1,15 @@
-.forge-durability { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 0; transform: translateY(-25px); }
+.forge-durability { position: relative; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 0; transform: translateY(-40px); }
+.forge-durability__chance {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 6px 0 0;
+    color: #d8c6a5;
+    font-size: 11px;
+    line-height: 15px;
+    text-align: center;
+}
 .forge-durability__upgrade {
     position: relative;
     top: -3px;

@@ -13,7 +13,7 @@ blanco y elevado. Para continuar desde cualquier preparación existente, usá
 `result="protected-failure"` en el componente de nivel bajo, moderado o alto.
 `failure` conserva su significado anterior de fallo con rotura.
 
-Ver [uso, tiempos y propiedades](./item-upgrade-protected-failure/README.md).
+Ver [uso, tiempos y propiedades](./herrero-upgrade-animations/item-upgrade-protected-failure/README.md).
 
 ## ItemHighUpgradeEffect
 
@@ -23,7 +23,7 @@ El éxito emite una explosión de 58 destellos con tres ondas expansivas antes
 del descenso. El fallo reutiliza la rotura compartida. Permite esperar el
 resultado con `pending`, pausar y respetar movimiento reducido.
 
-Ver [uso, tiempos y propiedades](./item-high-upgrade/README.md).
+Ver [uso, tiempos y propiedades](./herrero-upgrade-animations/item-high-upgrade/README.md).
 
 ## ItemModerateUpgradeEffect
 
@@ -33,7 +33,7 @@ un destello dorado mayor y mini luces que salen del centro, permanecen
 brillando y se apagan mientras el ítem baja. El fallo reutiliza la rotura
 del nivel bajo sin cambios. Admite `pending`, pausa y movimiento reducido.
 
-Ver [uso, tiempos y propiedades](./item-moderate-upgrade/README.md).
+Ver [uso, tiempos y propiedades](./herrero-upgrade-animations/item-moderate-upgrade/README.md).
 
 ## ItemLowLevelUpgradeEffect / ItemLowLevelUpgradeFailureEffect
 
@@ -48,7 +48,7 @@ Mientras espera, conserva el ítem blanco y elevado.
 
 `ItemLowLevelUpgradeSuccessEffect` y `ItemLowLevelUpgradeFailureEffect` permiten
 reproducir un resultado ya conocido. La rotura no se usa para fallos protegidos
-que conservan el objeto. Ver [API compartida y ejemplos](./item-low-level-upgrade/README.md).
+que conservan el objeto. Ver [API compartida y ejemplos](./herrero-upgrade-animations/item-low-level-upgrade/README.md).
 
 ## ItemLowLevelUpgradeSuccessEffect
 
@@ -75,7 +75,7 @@ clasificar la mejora como de nivel bajo; el rango lo define el consumidor.
 No modifica el resultado de la mejora ni reemplaza los brillos persistentes
 de `ItemUpgradeSparkles`.
 
-Ver [propiedades, tiempos e integración](./item-low-level-upgrade-success/README.md).
+Ver [propiedades, tiempos e integración](./herrero-upgrade-animations/item-low-level-upgrade-success/README.md).
 
 ## SpritesheetEffect
 

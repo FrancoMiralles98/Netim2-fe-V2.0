@@ -3,6 +3,8 @@ import type { CharacterFightResultResponse } from "netim2-shared";
 import type { BuyShopItemResponse, SellShopItemResponse } from "netim2-shared";
 import type { ClaimCharacterHistoryRewardsResponse, ClaimHistoryRewardsResponse } from "netim2-shared";
 import { CharacterSessionContext } from "./context/character-session.context";
+import type { UpgradeForgeItemResponse } from "netim2-shared";
+import { applyForgeResponseToCharacter } from "./utils/apply-forge-response";
 import { useGameSocket } from "../../api/hooks/use-game-socket";
 import { useNavigate } from "react-router";
 import { RouterPaths } from "../../app/router/router-paths.types";
@@ -24,6 +26,9 @@ import { applySpecialitySelectionToCharacter } from "./utils/apply-speciality-se
 export const CharacterSessionProvider = ({ children }: { children: ReactNode }) => {
 
     const [character, setCharacter] = useState<CharacterSession | null>(null)
+    const applyForgeUpgradeResponse = useCallback((characterId: string, response: UpgradeForgeItemResponse) => {
+        setCharacter(current => current?.id === characterId ? applyForgeResponseToCharacter(current, response) : current);
+    }, []);
     const applyShopSaleResponse = useCallback((characterId: string, response: SellShopItemResponse) => {
         setCharacter(current => current?.id === characterId ? {
             ...applyMergeInventoryResponseToCharacter(current, response),
@@ -346,6 +351,7 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
             applyHistoryRewardsClaimResponse,
             applyShopPurchaseResponse,
             applyShopSaleResponse,
+            applyForgeUpgradeResponse,
             historyRewardClaims,
             runCharacterMutation,
             applySplitInventoryItemResponse,

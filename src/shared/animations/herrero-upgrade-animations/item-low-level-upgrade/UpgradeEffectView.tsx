@@ -24,6 +24,7 @@ export interface UpgradeEffectViewProps {
     className?: string;
     style?: CSSProperties;
     onComplete?: () => void;
+    onEndingStart?: () => void;
     onError?: ReactEventHandler<HTMLImageElement>;
 }
 
@@ -32,7 +33,7 @@ export const UpgradeEffectView = ({
     tier, skipPreparation = false,
     src, alt, result = "pending", width = 64, height = 192,
     preparationDuration = 2300, endingDuration, liftDistance = 32,
-    active = true, paused = false, className = "", style, onComplete, onError,
+    active = true, paused = false, className = "", style, onComplete, onEndingStart, onError,
 }: UpgradeEffectViewProps) => {
     const root = useRef<HTMLSpanElement>(null);
     const moving = useRef<HTMLSpanElement>(null);
@@ -45,8 +46,10 @@ export const UpgradeEffectView = ({
     const backdrop = useRef<HTMLCanvasElement>(null);
     const animation = useRef<LowLevelUpgradeAnimation | null>(null);
     const completion = useRef(onComplete);
+    const endingStart = useRef(onEndingStart);
 
     useEffect(() => { completion.current = onComplete; }, [onComplete]);
+    useEffect(() => { endingStart.current = onEndingStart; }, [onEndingStart]);
 
     useEffect(() => {
         if (!active || !root.current || !moving.current || !intact.current || !image.current ||
@@ -58,6 +61,7 @@ export const UpgradeEffectView = ({
             backdrop: backdrop.current ?? undefined,
             preparationDuration, endingDuration, liftDistance, tier, skipPreparation,
             onComplete: () => completion.current?.(),
+            onEndingStart: () => endingStart.current?.(),
         });
         animation.current = sequence;
         return () => { sequence.dispose(); animation.current = null; };

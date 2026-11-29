@@ -1,0 +1,36 @@
+.speech-bubble {
+    position: relative;
+    padding: 10px 14px;
+    border: 1px solid #b78b4f;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #241c15f5, #100e0cf5);
+    color: #f6e4bf;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 3px 12px #0009, inset 0 0 8px #b78b4f15;
+    animation: speech-bubble-appear 220ms ease-out both;
+}
+
+.speech-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 42%;
+    width: 12px;
+    height: 12px;
+    border-right: 1px solid #b78b4f;
+    border-bottom: 1px solid #b78b4f;
+    background: #17120f;
+    transform: skewX(-15deg) rotate(45deg);
+}
+
+@keyframes speech-bubble-appear {
+    from { opacity: 0; translate: 0 5px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .speech-bubble { animation: none; }
+}

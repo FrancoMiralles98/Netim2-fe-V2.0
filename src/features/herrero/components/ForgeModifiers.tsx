@@ -30,6 +30,12 @@ export const ForgeModifiers = ({ modifiers, character, item, selectedModifierId,
                                 {modifier.config.successChanceBonus !== undefined && <p>Bonificación de probabilidad de éxito: +{modifier.config.successChanceBonus}%.</p>}
                                 {modifier.config.preventDestruction && <p>Protege el equipo de la destrucción.</p>}
                                 {modifier.config.upgradeLvLossOnProtectedFailure !== undefined && <p>Al fallar con protección, pierde {modifier.config.upgradeLvLossOnProtectedFailure} nivel(es) de mejora.</p>}
+                                {modifier.config.resourceMultiplier && (
+                                    <>
+                                        <p>Costo de yang: ×{modifier.config.resourceMultiplier.yang.toLocaleString("es-AR", { maximumFractionDigits: 20 })}.</p>
+                                        <p>Cantidad de materiales: ×{modifier.config.resourceMultiplier.materials.toLocaleString("es-AR", { maximumFractionDigits: 20 })}.</p>
+                                    </>
+                                )}
                                 <p className="mt-1">Consume {modifier.config.quantity} por intento.</p>
                                 {!owned && <p className="mt-1 text-red-300">No tenés la cantidad necesaria en el inventario.</p>}
                                 {item && !compatible && <p className="mt-1 text-red-300">No es compatible con esta mejora.</p>}

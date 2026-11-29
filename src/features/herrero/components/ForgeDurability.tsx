@@ -13,7 +13,13 @@ const cracks = [
     "M256 0 247 8 254 17 245 28 M254 17 266 20",
 ];
 
-export const ForgeDurability = ({ current, max }: { current: number; max: number }) => {
+interface ForgeDurabilityProps {
+    current: number;
+    max: number;
+    durabilityLossChance: number;
+}
+
+export const ForgeDurability = ({ current, max, durabilityLossChance }: ForgeDurabilityProps) => {
     const [showHelp, setShowHelp] = useState(false);
     const helpRef = useRef<HTMLButtonElement>(null);
     const tooltipId = useId();
@@ -48,6 +54,9 @@ export const ForgeDurability = ({ current, max }: { current: number; max: number
                 )}
                 <span className="forge-durability__number" aria-hidden="true">{current} / {max}</span>
             </div>
+            <p className="forge-durability__chance">
+                Fallo con solo pérdida de durabilidad: {durabilityLossChance.toLocaleString("es-AR", { maximumFractionDigits: 2 })}%
+            </p>
             {showHelp && (
                 <InventoryTooltipPortal anchorRef={helpRef} id={tooltipId}>
                     <div className="w-[240px] max-w-full text-left text-xs leading-relaxed">

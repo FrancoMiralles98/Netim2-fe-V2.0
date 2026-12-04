@@ -27,10 +27,10 @@ export const ButtonReino = ({ reino, texto, onClick, pressed }: ButtonReinoProps
             type={onClick ? "button" : undefined}
             onClick={onClick}
             aria-pressed={onClick ? pressed : undefined}
-            className={`relative inline-block ${onClick ? "cursor-pointer" : ""}`}
+            className={`relative inline-block ${onClick ? "cursor-pointer" : "grayscale"}`}
         >
             <img
-                className={`transition-all w-[20rem] h-[30px] duration-200 ${HOVER_CLASS_NAME_BY_REINO[reino]}`}
+                className={`transition-all w-[20rem] h-[30px] duration-200 ${onClick ? HOVER_CLASS_NAME_BY_REINO[reino] : ""}`}
                 src={`/button/boton-${reino}.png`}
                 alt={texto ? "" : `Botón del reino ${reino}`}
             />

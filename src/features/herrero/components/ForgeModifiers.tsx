@@ -1,4 +1,4 @@
-import type { CharacterSession, EquipType, ForgeModifierItemConfig } from "netim2-shared";
+import type { CharacterSession, ForgeItem, ForgeModifierItemConfig } from "netim2-shared";
 import { InventoryItemTooltip } from "../../inventory/components/InventoryItemTooltip";
 import { InventoryItemVisual } from "../../inventory/components/InventoryItemVisual";
 import "./forge-modifiers.css";
@@ -6,7 +6,7 @@ import "./forge-modifiers.css";
 interface ForgeModifiersProps {
     modifiers: ForgeModifierItemConfig[];
     character: CharacterSession;
-    item?: EquipType;
+    item?: ForgeItem;
     selectedModifierId?: string;
     isPending: boolean;
     onSelect: (modifierItemId?: string) => void;
@@ -28,7 +28,7 @@ export const ForgeModifiers = ({ modifiers, character, item, selectedModifierId,
                         <InventoryItemTooltip item={modifier.item} character={character} showPrice={false} showStock={false} extraDetails={
                             <div className="mt-2 max-w-[220px] border-t border-[#826342] pt-2 text-xs text-amber-100">
                                 {modifier.config.successChanceBonus !== undefined && <p>Bonificación de probabilidad de éxito: +{modifier.config.successChanceBonus}%.</p>}
-                                {modifier.config.preventDestruction && <p>Protege el equipo de la destrucción.</p>}
+                                {modifier.config.preventDestruction && <p>Protege el ítem de la destrucción.</p>}
                                 {modifier.config.upgradeLvLossOnProtectedFailure !== undefined && <p>Al fallar con protección, pierde {modifier.config.upgradeLvLossOnProtectedFailure} nivel(es) de mejora.</p>}
                                 {modifier.config.resourceMultiplier && (
                                     <>

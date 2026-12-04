@@ -110,7 +110,7 @@ export const CharacterEquipmentPanel = ({ equipo, character }: CharacterEquipmen
                                         {item.type === "equip" && item.upgradeLv === 9 && <ItemUpgradeSparkles />}
                                         {item.type === "equip" && item.upgradeLv === 8 && <ItemStaticSparkles />}
                                         {item.type === "equip" && item.upgradeLv === 7 && <ItemStaticSparkles variant="bronze" />}
-                                        <EquipSlotIndicators slots={item.slot} filledSlots={item.piedras.length} />
+                                        <EquipSlotIndicators slots={item.slot} piedras={item.piedras} />
                                     </div>
                                 </InventoryItemTooltip>
                             </div>

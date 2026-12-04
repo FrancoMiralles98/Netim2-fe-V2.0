@@ -61,9 +61,9 @@ export const ForgeDurability = ({ current, max, durabilityLossChance }: ForgeDur
                 <InventoryTooltipPortal anchorRef={helpRef} id={tooltipId}>
                     <div className="w-[240px] max-w-full text-left text-xs leading-relaxed">
                         <h4 className="mb-2 text-center font-semibold text-amber-200">Durabilidad de forja</h4>
-                        <p>Representa la resistencia del equipo ante los fallos de mejora. No modifica la probabilidad de éxito.</p>
-                        <p className="mt-2">Si una mejora falla, el equipo puede perder durabilidad o destruirse. Cuanta menos durabilidad tenga, mayor será el riesgo de destrucción.</p>
-                        <p className="mt-2">Con durabilidad 0, un fallo destruye el equipo salvo que utilices una protección que evite su destrucción.</p>
+                        <p>Representa la resistencia del ítem ante los fallos de mejora. No modifica la probabilidad de éxito.</p>
+                        <p className="mt-2">Si una mejora falla, el ítem puede perder durabilidad o destruirse. Cuanta menos durabilidad tenga, mayor será el riesgo de destrucción.</p>
+                        <p className="mt-2">Con durabilidad 0, un fallo destruye el ítem salvo que utilices una protección que evite su destrucción.</p>
                     </div>
                 </InventoryTooltipPortal>
             )}

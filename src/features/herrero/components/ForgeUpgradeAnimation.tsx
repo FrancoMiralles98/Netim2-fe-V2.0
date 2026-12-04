@@ -4,12 +4,12 @@ import {
     ItemModerateUpgradeEffect,
 } from "../../../shared/animations";
 import type { ItemLowLevelUpgradeResult } from "../../../shared/animations";
-import type { InventoryItem } from "netim2-shared";
+import type { ForgeInventoryItem } from "netim2-shared";
 import { getItemImagePath } from "../../inventory/getItemImagePath";
 
 export interface ForgeAnimationState {
     id: number;
-    item: Extract<InventoryItem, { type: "equip" }>;
+    item: ForgeInventoryItem;
     targetUpgradeLv: number;
     result: ItemLowLevelUpgradeResult;
 }
@@ -28,7 +28,7 @@ export const ForgeUpgradeAnimation = ({ animation, onComplete, onEndingStart, on
     const scale = Math.min(1, 72 / (item.size.rows * 32), 64 / (item.size.cols * 32));
 
     return (
-        <div className="forge-current-item forge-upgrade-animation" role="status" aria-label="Mejora de equipo en curso">
+        <div className="forge-current-item forge-upgrade-animation" role="status" aria-label="Mejora de ítem en curso">
             <Effect
                 src={getItemImagePath(item.idItem) ?? item.img}
                 alt={item.name}

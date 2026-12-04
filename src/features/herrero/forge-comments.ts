@@ -1,5 +1,16 @@
 import type { ForgeUpgradeOutcome } from "netim2-shared";
 
+const WELCOME_COMMENTS = [
+    "Pasá, que el yunque todavía está caliente. ¿Qué vamos a mejorar hoy?",
+    "Bienvenido a mi forja. Traé tu equipo y veamos de qué está hecho.",
+    "¿Venís por una mejora? Llegaste justo: hoy tengo buen pulso. Creo.",
+    "Acercate al fuego. Hasta el mejor guerrero necesita un buen herrero.",
+    "¿Otra visita? Mostrame ese equipo antes de que se enfríe el martillo.",
+    "Bienvenido. Yo pongo el martillo; vos, los materiales y la fe.",
+] as const;
+
+export const getForgeWelcomeComment = () => WELCOME_COMMENTS[Math.floor(Math.random() * WELCOME_COMMENTS.length)];
+
 const FORGE_COMMENTS: Record<ForgeUpgradeOutcome, readonly string[]> = {
     success: [
         "¿Viste? Y vos dudando de mí.",

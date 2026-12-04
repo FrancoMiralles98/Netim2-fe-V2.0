@@ -16,7 +16,7 @@ export const EquipStoneSlots = ({ piedras, slot }: EquipStoneSlotsProps) => {
                 const piedra = piedras[index];
 
                 return (
-                    <div key={index} className="flex min-h-[34px] items-center gap-1">
+                    <div key={piedra?.id ?? `empty-${index}`} className="flex min-h-[34px] items-center gap-1">
                         <div className="relative h-[34px] w-[34px] shrink-0 bg-[url('/game/Slot_Piedra.png')] bg-center bg-no-repeat">
                             {piedra && (
                                 <img
@@ -28,9 +28,15 @@ export const EquipStoneSlots = ({ piedras, slot }: EquipStoneSlotsProps) => {
                         </div>
                         {piedra ? (
                             <div className="min-w-0">
-                                <p className="text-gray-200">{piedra.name} +{piedra.upgradeLv}</p>
-                                <ImplicitBonuses bonuses={piedra.implicitBonus} />
-                                <CorruptExplicitBonuses bonuses={piedra.corruptExplicitBonus} />
+                                <p className="text-gray-200">{piedra.name}{piedra.idItem !== 0 ? ` +${piedra.upgradeLv}` : ""}</p>
+                                {piedra.idItem === 0 ? (
+                                    <p className="text-green-300/75">Sin efecto</p>
+                                ) : (
+                                    <>
+                                        <ImplicitBonuses bonuses={piedra.implicitBonus} />
+                                        <CorruptExplicitBonuses bonuses={piedra.corruptExplicitBonus} />
+                                    </>
+                                )}
                             </div>
                         ) : (
                             <span className="text-gray-200">Vacio</span>

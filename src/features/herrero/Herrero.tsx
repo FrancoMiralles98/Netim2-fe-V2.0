@@ -7,6 +7,7 @@ import { ForgeModifiers } from "./components/ForgeModifiers";
 import { ForgeUpgradeAnimation } from "./components/ForgeUpgradeAnimation";
 import { useCharacterSession } from "../characterSession/hooks/useCharacterSession";
 import { SpeechBubble } from "../../shared/speech-bubble/SpeechBubble";
+import { isForgeItem } from "./forge-item";
 
 interface HerreroProps {
     character: CharacterSession;
@@ -16,8 +17,8 @@ export const Herrero = ({ character: sessionCharacter }: HerreroProps) => {
     const { gameConfig } = useCharacterSession();
     const { selection, previewCharacter, isPending, comment, placeInForge, clear, upgrade, animation, finishAnimation, startEnding, handleAnimationError } = useForgePreview(sessionCharacter.id);
     const character = previewCharacter ?? sessionCharacter;
-    const selectedItem = selection ? character.inventario.find(item => item.id === selection.itemId && item.type === "equip") : undefined;
-    const forgedItem = selectedItem?.type === "equip" ? selectedItem : undefined;
+    const selectedItem = selection ? character.inventario.find(item => item.id === selection.itemId) : undefined;
+    const forgedItem = selectedItem && isForgeItem(selectedItem) ? selectedItem : undefined;
 
     return (
     <section

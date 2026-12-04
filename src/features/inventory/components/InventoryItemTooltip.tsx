@@ -35,6 +35,8 @@ interface InventoryItemTooltipProps {
     onDiscard?: () => void;
     onSell?: () => void;
     onForge?: () => void;
+    onGoldsmith?: () => void;
+    onAddStone?: () => void;
     splitDisabled?: boolean;
     openBulkDisabled?: boolean;
     quantityOpen?: boolean;
@@ -65,6 +67,8 @@ export const InventoryItemTooltip = ({
     onDiscard,
     onSell,
     onForge,
+    onGoldsmith,
+    onAddStone,
     splitDisabled,
     openBulkDisabled,
     quantityOpen = false,
@@ -75,7 +79,7 @@ export const InventoryItemTooltip = ({
     const triggerRef = useRef<HTMLDivElement>(null);
     const tooltipId = useId();
     const [isOpen, setIsOpen] = useState(false);
-    const hasActions = Boolean(onToggleMenu && onCloseMenu && (onMove || onEquip || onUnequip || onUse || onOpen || onOpenBulk || onSplit || onMerge || onDiscard || onSell || onForge));
+    const hasActions = Boolean(onToggleMenu && onCloseMenu && (onMove || onEquip || onUnequip || onUse || onOpen || onOpenBulk || onSplit || onMerge || onDiscard || onSell || onForge || onGoldsmith || onAddStone));
     const hasDetails = item.type === "equip" || item.type === "utility";
 
     const openTooltip = () => {
@@ -113,7 +117,7 @@ export const InventoryItemTooltip = ({
             >
                 {children}
             </div>
-            {menuOpen && hasActions && onCloseMenu && <InventoryItemActionMenu anchorRef={triggerRef} onClose={onCloseMenu} onMove={onMove} onEquip={onEquip} onUnequip={onUnequip} onUse={onUse} onOpen={onOpen} onOpenBulk={onOpenBulk} onSplit={onSplit} onMerge={onMerge} onDiscard={onDiscard} onSell={onSell} onForge={onForge} splitDisabled={splitDisabled} openBulkDisabled={openBulkDisabled} />}
+            {menuOpen && hasActions && onCloseMenu && <InventoryItemActionMenu anchorRef={triggerRef} onClose={onCloseMenu} onMove={onMove} onEquip={onEquip} onUnequip={onUnequip} onUse={onUse} onOpen={onOpen} onOpenBulk={onOpenBulk} onSplit={onSplit} onMerge={onMerge} onDiscard={onDiscard} onSell={onSell} onForge={onForge} onGoldsmith={onGoldsmith} onAddStone={onAddStone} splitDisabled={splitDisabled} openBulkDisabled={openBulkDisabled} />}
             {quantityOpen && quantityAction && item.type === "utility" && onConfirmQuantity && onCloseQuantity && (
                 <ItemQuantityPopover
                     anchorRef={triggerRef}

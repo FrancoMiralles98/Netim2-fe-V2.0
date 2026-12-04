@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import type { CharacterSession, ForgeModifierItemConfig, InventoryItem, PreviewForgeUpgradeWithFailureResponse, UpgradeForgeItemResponse } from "netim2-shared";
+import type { CharacterSession, ForgeInventoryItem, ForgeModifierItemConfig, PreviewForgeUpgradeWithFailureResponse, UpgradeForgeItemResponse } from "netim2-shared";
+import { canForgeItem } from "../forge-item";
 import { useModal } from "../../../shared/modal/hooks/useModal";
 import { previewForgeUpgradeRequest, upgradeForgeItemRequest } from "../api/forge.services";
 import { useCharacterSession } from "../../characterSession/hooks/useCharacterSession";
 import { hasForgeResources } from "../forge-resources";
 import type { ForgeAnimationState } from "../components/ForgeUpgradeAnimation";
-import { getForgeComment } from "../forge-comments";
+import { getForgeComment, getForgeWelcomeComment } from "../forge-comments";
 
 export const useForgePreview = (characterId: string) => {
     const [selection, setSelection] = useState<{ characterId: string; itemId: string; preview: PreviewForgeUpgradeWithFailureResponse; modifier?: ForgeModifierItemConfig } | null>(null);
     const [attemptView, setAttemptView] = useState<{ character: CharacterSession; selection: NonNullable<typeof selection> } | null>(null);
     const [isPending, setIsPending] = useState(false);
-    const [comment, setComment] = useState<{ characterId: string; id: number; text: string } | null>(null);
+    const [comment, setComment] = useState<{ characterId: string; id: number; text: string } | null>(() => ({ characterId, id: 0, text: getForgeWelcomeComment() }));
     const activeRequest = useRef<AbortController | null>(null);
     const upgrading = useRef(false);
     const [animation, setAnimation] = useState<ForgeAnimationState | null>(null);
@@ -58,7 +59,7 @@ export const useForgePreview = (characterId: string) => {
         closeLoadingModal();
     }, [characterId, closeLoadingModal]);
 
-    const placeInForge = async (item: Extract<InventoryItem, { type: "equip" }>, modifierItemId?: string) => {
+    const placeInForge = async (item: ForgeInventoryItem, modifierItemId?: string) => {
         if (activeRequest.current || upgrading.current) return;
         const controller = new AbortController();
         activeRequest.current = controller;
@@ -93,9 +94,9 @@ export const useForgePreview = (characterId: string) => {
                 const current = latestCharacter.current;
                 if (!current || current.id !== characterId) return;
                 const target = current.inventario.find(item => item.id === selection.itemId);
-                if (!target || target.type !== "equip" || target.upgradeLv + 1 !== selection.preview.targetUpgradeLv) {
+                if (!target || !canForgeItem(target) || target.upgradeLv + 1 !== selection.preview.targetUpgradeLv) {
                     setSelection(null);
-                    showNotificationModal({ title: "Volvé a colocar el equipo en la forja para actualizar la mejora." });
+                    showNotificationModal({ title: "Volvé a colocar el ítem en la forja para actualizar la mejora." });
                     return;
                 }
                 const modifier = selection.modifier;

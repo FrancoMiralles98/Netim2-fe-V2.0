@@ -1,4 +1,4 @@
-import type { CharacterSession, EquipType, ItemDTO, PreviewForgeUpgradeResponse } from "netim2-shared";
+import type { CharacterSession, ForgeInventoryItem, ItemDTO, PreviewForgeUpgradeResponse } from "netim2-shared";
 import { InventoryItemTooltip } from "../../inventory/components/InventoryItemTooltip";
 import { InventoryItemVisual } from "../../inventory/components/InventoryItemVisual";
 import { ForgeSuccessChance } from "./ForgeSuccessChance";
@@ -23,7 +23,7 @@ const ForgeItem = ({ item, character, onRemove }: { item: ItemDTO; character: Ch
 };
 
 interface ForgePreviewProps {
-    item: EquipType;
+    item: ForgeInventoryItem;
     preview: PreviewForgeUpgradeResponse;
     character: CharacterSession;
     onRemove: () => void;
@@ -70,7 +70,7 @@ export const ForgePreview = ({ item, preview, character, onRemove, onUpgrade, is
                 {preview.materials.length === 0 ? <p className="whitespace-nowrap text-xs text-stone-300">Sin materiales necesarios.</p> : (
                     <ul className="custom-scrollbar flex h-full min-w-0 items-center gap-3 overflow-x-auto">
                         {preview.materials.map(material => {
-                            const available = countForgeMaterial(character.inventario, material.item.idItem);
+                            const available = countForgeMaterial(character.inventario, material.item.idItem, item.id);
                             return (
                                 <li key={material.item.idItem} aria-label={material.item.name} className="flex shrink-0 flex-col items-center gap-1">
                                     <div className="size-8 shrink-0 bg-[url('/game/inventory/bg_item.png')]">

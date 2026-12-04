@@ -1,4 +1,12 @@
 export { ItemUpgradeSparkles } from "./item-upgrade-sparkles/ItemUpgradeSparkles";
+export { ArtifactCrystalPulse } from "./orfebre-animations/ArtifactCrystalPulse";
+export { OrfebreEnergyThreads } from "./orfebre-animations/OrfebreEnergyThreads";
+export { OrfebreThreadConnections } from "./orfebre-animations/OrfebreThreadConnections";
+export { StoneInsertionAnimation } from "./orfebre-animations/StoneInsertionAnimation";
+export type { StoneInsertionAnimationProps } from "./orfebre-animations/StoneInsertionAnimation";
+export { StoneExtractionAnimation } from "./orfebre-animations/StoneExtractionAnimation";
+export type { StoneExtractionAnimationProps } from "./orfebre-animations/StoneExtractionAnimation";
+export type { OrfebreEnergyThreadsProps } from "./orfebre-animations/OrfebreEnergyThreads";
 export { ItemLowLevelUpgradeSuccessEffect } from "./herrero-upgrade-animations/item-low-level-upgrade-success/ItemLowLevelUpgradeSuccessEffect";
 export type { ItemLowLevelUpgradeSuccessEffectProps } from "./herrero-upgrade-animations/item-low-level-upgrade-success/ItemLowLevelUpgradeSuccessEffect";
 export { ItemLowLevelUpgradeEffect } from "./herrero-upgrade-animations/item-low-level-upgrade/ItemLowLevelUpgradeEffect";

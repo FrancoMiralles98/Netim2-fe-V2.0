@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import type { CharacterSession, InventoryItem } from "netim2-shared";
+import type { CharacterSession, ForgeInventoryItem, InventoryItem } from "netim2-shared";
+import { canForgeItem } from "../herrero/forge-item";
 import { InventoryItemSlot } from "./components/InventoryItemSlot";
 import { INVENTORY_COLUMNS, INVENTORY_ROWS, INVENTORY_SLOT_SIZE } from "./inventory.constants";
 import { canPlaceItemAt } from "./inventory-placement";
@@ -23,7 +24,9 @@ const INVENTORY_SLOTS = Array.from(
 );
 
 interface InventoryProps {
-    onForge?: (item: Extract<InventoryItem, { type: "equip" }>) => Promise<void>;
+    onAddStone?: (item: Extract<InventoryItem, { type_utility: "piedra" }>) => void;
+    onGoldsmith?: (item: Extract<InventoryItem, { type: "equip" }>) => void;
+    onForge?: (item: ForgeInventoryItem) => Promise<void>;
     hiddenItemIds?: readonly string[];
     onSell?: (item: InventoryItem, quantity: number) => Promise<void>;
     quickSale?: boolean;
@@ -65,7 +68,7 @@ const getItemAtSlot = (items: InventoryItem[], slot: HoveredSlot) => items.find(
     && slot.col < item.position.col + item.size.cols,
 );
 
-export const Inventory = ({ items, character, onSell, onForge, hiddenItemIds = [], quickSale = false, isShopPending = false }: InventoryProps) => {
+export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onAddStone, hiddenItemIds = [], quickSale = false, isShopPending = false }: InventoryProps) => {
     const { moveItem, splitItem, mergeItems, discardItem, isPending: isInventoryPending } = useInventoryActions(character);
     const modal = useModal();
     const { equipItem, isPending: isEquipPending } = useEquipmentActions(character);
@@ -235,7 +238,17 @@ export const Inventory = ({ items, character, onSell, onForge, hiddenItemIds = [
                         setHoveredSlot(null);
                         setMergingItemId(item.id);
                     } : undefined}
-                    onForge={onForge && item.type === "equip" && item.upgradeLv < 9 && item.upgradeLv < item.upgradeMax ? () => {
+                    onAddStone={onAddStone && item.type === "utility" && item.type_utility === "piedra" ? () => {
+                        if (isPending) return;
+                        setActiveMenuItemId(null);
+                        onAddStone(item);
+                    } : undefined}
+                    onGoldsmith={onGoldsmith && item.type === "equip" ? () => {
+                        if (isPending) return;
+                        setActiveMenuItemId(null);
+                        onGoldsmith(item);
+                    } : undefined}
+                    onForge={onForge && canForgeItem(item) ? () => {
                         if (isPending) return;
                         setActiveMenuItemId(null);
                         void onForge(item);

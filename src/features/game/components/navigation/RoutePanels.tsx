@@ -10,9 +10,11 @@ interface RoutePanelsProps {
     onStore: (tipo: NpcShopId) => void;
     isBlacksmithActive: boolean;
     onBlacksmith: () => void;
+    isGoldsmithActive: boolean;
+    onGoldsmith: () => void;
 }
 
-export const RoutePanels = ({ reino, isExploreActive, onExplore, activeStore, onStore, isBlacksmithActive, onBlacksmith }: RoutePanelsProps) => (
+export const RoutePanels = ({ reino, isExploreActive, onExplore, activeStore, onStore, isBlacksmithActive, onBlacksmith, isGoldsmithActive, onGoldsmith }: RoutePanelsProps) => (
     <section id='paneles de rutas'>
         {reino && (
             <>
@@ -45,7 +47,7 @@ export const RoutePanels = ({ reino, isExploreActive, onExplore, activeStore, on
                         <ButtonReino reino={reino} texto="Capitán" />
                         <ButtonReino reino={reino} texto="Establo" onClick={() => onStore("stable")} pressed={activeStore === "stable"} />
                         <ButtonReino reino={reino} texto="Encantador" />
-                        <ButtonReino reino={reino} texto="Orfebre" />
+                        <ButtonReino reino={reino} texto="Orfebre" onClick={onGoldsmith} pressed={isGoldsmithActive} />
                         <ButtonReino reino={reino} texto="Mercado" />
                         <ButtonReino reino={reino} texto="La Costa" onClick={() => onStore("fishing")} pressed={activeStore === "fishing"} />
                     </div>

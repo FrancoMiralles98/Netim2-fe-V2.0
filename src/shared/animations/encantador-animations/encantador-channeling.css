@@ -1,0 +1,49 @@
+.encantador-channeling [data-channeling="button"] {
+    position: relative;
+    overflow: hidden;
+}
+
+.encantador-channeling[data-active="true"] [data-channeling="material"] {
+    animation: encantador-material-flash 1250ms ease-in-out infinite;
+}
+
+.encantador-channeling[data-active="true"] [data-channeling="button"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 15%, #ffe8ae44 45%, transparent 75%);
+    animation: encantador-button-sweep 1250ms ease-out infinite;
+}
+
+.encantador-channeling[data-active="true"] [data-channeling="connector"] {
+    color: #ebd197;
+    filter: drop-shadow(0 0 5px #c39858);
+}
+
+.encantador-channeling[data-paused="true"] [data-channeling="material"],
+.encantador-channeling[data-paused="true"] [data-channeling="button"]::after {
+    animation-play-state: paused;
+}
+
+@keyframes encantador-material-flash {
+    0%, 100% { filter: none; }
+    45% { filter: brightness(1.5) drop-shadow(0 0 9px #a6cf82aa); }
+}
+
+@keyframes encantador-button-sweep {
+    from { transform: translateX(-110%); }
+    to { transform: translateX(110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .encantador-channeling[data-active="true"] [data-channeling="material"] {
+        animation: none;
+        filter: brightness(1.15);
+    }
+
+    .encantador-channeling[data-active="true"] [data-channeling="button"]::after {
+        animation: none;
+        display: none;
+    }
+}

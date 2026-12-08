@@ -24,6 +24,7 @@ const INVENTORY_SLOTS = Array.from(
 );
 
 interface InventoryProps {
+    onEnchanter?: (item: Extract<InventoryItem, { type: "equip" }>) => void;
     onAddStone?: (item: Extract<InventoryItem, { type_utility: "piedra" }>) => void;
     onGoldsmith?: (item: Extract<InventoryItem, { type: "equip" }>) => void;
     onForge?: (item: ForgeInventoryItem) => Promise<void>;
@@ -68,7 +69,7 @@ const getItemAtSlot = (items: InventoryItem[], slot: HoveredSlot) => items.find(
     && slot.col < item.position.col + item.size.cols,
 );
 
-export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onAddStone, hiddenItemIds = [], quickSale = false, isShopPending = false }: InventoryProps) => {
+export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, hiddenItemIds = [], quickSale = false, isShopPending = false }: InventoryProps) => {
     const { moveItem, splitItem, mergeItems, discardItem, isPending: isInventoryPending } = useInventoryActions(character);
     const modal = useModal();
     const { equipItem, isPending: isEquipPending } = useEquipmentActions(character);
@@ -247,6 +248,11 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onAd
                         if (isPending) return;
                         setActiveMenuItemId(null);
                         onGoldsmith(item);
+                    } : undefined}
+                    onEnchanter={onEnchanter && item.type === "equip" ? () => {
+                        if (isPending) return;
+                        setActiveMenuItemId(null);
+                        onEnchanter(item);
                     } : undefined}
                     onForge={onForge && canForgeItem(item) ? () => {
                         if (isPending) return;

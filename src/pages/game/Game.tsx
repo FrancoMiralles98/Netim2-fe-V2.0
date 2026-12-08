@@ -11,6 +11,7 @@ import { Explorar } from "../../features/explorar/Explorar";
 import { Tienda } from "../../features/tiendas/Tienda";
 import { Herrero } from "../../features/herrero/Herrero";
 import { Orfebre } from "../../features/orfebre/Orfebre";
+import { Encantador } from "../../features/encantador/Encantador";
 import { esNpcShopId } from "../../features/tiendas/tiendas.config";
 import { useGameGuard } from "../../features/game/hooks/useGame";
 import { useStartFight } from "../../features/fight/hooks/useStartFight";
@@ -19,7 +20,7 @@ import { useHistoryDetail } from "../../features/game/hooks/useHistoryDetail";
 import { HistoryFightResult } from "../../features/game/components/historial/HistoryFightResult";
 
 export const Game = () => {
-    const [activeSection, setActiveSection] = useState<CharacterSection | "explorar" | "herrero" | "orfebre" | NpcShopId>("perfil");
+    const [activeSection, setActiveSection] = useState<CharacterSection | "explorar" | "herrero" | "orfebre" | "encantador" | NpcShopId>("perfil");
     const {
         character,
         worldSessionId,
@@ -60,6 +61,8 @@ export const Game = () => {
                     onBlacksmith={() => setActiveSection("herrero")}
                     isGoldsmithActive={activeSection === "orfebre"}
                     onGoldsmith={() => setActiveSection("orfebre")}
+                    isEnchanterActive={activeSection === "encantador"}
+                    onEnchanter={() => setActiveSection("encantador")}
                 />
                 <div className={isExploring ? "min-w-0" : undefined}>
                     <CharacterSectionNav
@@ -71,6 +74,7 @@ export const Game = () => {
                     {!fight && activeSection === "perfil" && <CharacterPanel character={character} />}
                     {!fight && activeSection === "herrero" && <Herrero key={character.id} character={character} />}
                     {!fight && activeSection === "orfebre" && <Orfebre key={character.id} character={character} />}
+                    {!fight && activeSection === "encantador" && <Encantador key={character.id} character={character} />}
                     {!fight && activeStore && <Tienda key={`${character.id}-${activeStore}`} character={character} tipo={activeStore} />}
                     {!fight && activeSection === "habilidades" && <CharacterSkillsPanel character={character} />}
                     {!fight && activeSection === "misiones" && (

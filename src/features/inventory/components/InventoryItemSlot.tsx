@@ -21,6 +21,7 @@ interface InventoryItemSlotProps {
     onSell?: () => void;
     onForge?: () => void;
     onGoldsmith?: () => void;
+    onEnchanter?: () => void;
     onAddStone?: () => void;
     splitDisabled?: boolean;
     openBulkDisabled?: boolean;
@@ -30,7 +31,7 @@ interface InventoryItemSlotProps {
     onCloseQuantity?: () => void;
 }
 
-export const InventoryItemSlot = ({ item, character, menuOpen, suppressTooltip, onToggleMenu, onCloseMenu, onMove, onEquip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onAddStone, splitDisabled, openBulkDisabled, quantityOpen, quantityAction, onConfirmQuantity, onCloseQuantity }: InventoryItemSlotProps) => {
+export const InventoryItemSlot = ({ item, character, menuOpen, suppressTooltip, onToggleMenu, onCloseMenu, onMove, onEquip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, splitDisabled, openBulkDisabled, quantityOpen, quantityAction, onConfirmQuantity, onCloseQuantity }: InventoryItemSlotProps) => {
 
     return (
         <div
@@ -59,7 +60,7 @@ export const InventoryItemSlot = ({ item, character, menuOpen, suppressTooltip, 
                 onDiscard={onDiscard}
                 onSell={onSell}
                 onForge={onForge}
-                onGoldsmith={onGoldsmith}
+                onGoldsmith={onGoldsmith} onEnchanter={onEnchanter}
                 onAddStone={onAddStone}
                 splitDisabled={splitDisabled}
                 openBulkDisabled={openBulkDisabled}

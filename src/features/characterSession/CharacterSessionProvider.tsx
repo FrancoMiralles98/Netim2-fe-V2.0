@@ -28,10 +28,15 @@ import { refreshBuffsRequest } from "../inventory/api/buff.services";
 import { applyChestResponseToCharacter } from "./utils/apply-chest-response";
 import type { ClaimMissionResponse, SelectCharacterSpecialityResponse } from "netim2-shared";
 import { applySpecialitySelectionToCharacter } from "./utils/apply-speciality-selection-response";
+import type { EnchantItemResponse } from "netim2-shared";
+import { applyEnchantResponseToCharacter } from "./utils/apply-enchant-response";
 
 export const CharacterSessionProvider = ({ children }: { children: ReactNode }) => {
 
     const [character, setCharacter] = useState<CharacterSession | null>(null)
+    const applyEnchantResponse = useCallback((characterId: string, response: EnchantItemResponse) => {
+        setCharacter(current => current?.id === characterId ? applyEnchantResponseToCharacter(current, response) : current);
+    }, []);
     const applyStoneCleaningResponse = useCallback((characterId: string, response: CleanStonesResponse) => {
         setCharacter(current => current?.id === characterId ? applyStoneCleaningResponseToCharacter(current, response) : current);
     }, []);
@@ -370,6 +375,7 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
             applyStoneInsertionResponse,
             applyStoneExtractionResponse,
             applyStoneCleaningResponse,
+            applyEnchantResponse,
             historyRewardClaims,
             runCharacterMutation,
             applySplitInventoryItemResponse,

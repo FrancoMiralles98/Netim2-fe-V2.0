@@ -2,6 +2,42 @@
 
 Guardar cada efecto reutilizable en su propia carpeta y exportarlo desde `index.ts`.
 
+## EncantadorRarityAura
+
+Aura del ítem seleccionado en el encantador para las seis rarezas. Reutiliza
+sus colores y aumenta halo, filamentos, partículas, arcos y estrellas según la
+rareza. Envuelve `InventoryItemVisual` conservando sus efectos e interacciones.
+Sin `rarity` no aplica aura. Respeta pausa, movimiento reducido y visibilidad.
+
+Ver [uso, configuración e integración](./encantador-animations/item-rarity-aura/README.md).
+
+## EncantadorBonusReveal
+
+Revela tier, nombre y valor de una fila con un destello circular que avanza
+de izquierda a derecha. Tiers 1–4 usan verde, azul, ámbar y rojo, con intensidad
+y partículas crecientes. Está integrado al añadir y cambiar bonus después
+del éxito del servidor. Solo se animan las filas del grupo afectado; los 6/7,
+sin tier, usan blanco. Respeta pausa y movimiento reducido.
+
+Ver [API, colores e integración](./encantador-animations/README.md).
+
+## EncantadorItemLevitation
+
+`EncantadorItemAura` permite componer la primera aura gris aprobada por detrás
+del equipo. Recibe `rarity: ItemWeightRarity` y solo muestra efecto para
+`"Comun"`. Es el efecto gris anterior; `Encantador` utiliza `EncantadorRarityAura`.
+Sin rareza asignada
+no monta ningún efecto. Respeta pausa, movimiento reducido y visibilidad del canvas y de la
+pestaña. Ver [API y composición](./encantador-animations/README.md).
+
+Levitación suave del equipo sobre el pedestal del encantador: ciclo de 3400 ms
+con desplazamiento vertical de ±5 % de la altura. Envuelve el contenido existente
+para conservar imágenes, brillos, tooltips y botones. Acepta pausa, duración,
+amplitud, clases y estilos; con movimiento reducido permanece estático.
+Está integrado en el equipo seleccionado de `Encantador`.
+
+Ver [uso, propiedades e integración](./encantador-animations/README.md).
+
 ## ItemUpgradeProtectedFailureEffect
 
 Final de fallo **sin rotura**: naranja con destello central blanco creciente,

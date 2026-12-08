@@ -8,6 +8,7 @@ import {
     RandomImplicitBonuses,
 } from "./EquipBonusGroups";
 import { EquipStoneSlots } from "./EquipStoneSlots";
+import { ITEM_RARITY_COLORS } from "../../../shared/colors/item-rarity-colors";
 
 type CharacterRequirements = Pick<CharacterSession, "lv" | "raza">;
 
@@ -31,7 +32,7 @@ export const EquipItemDetails = ({ item, character, showPrice = true }: { item: 
 
     return (
         <section className={isCompatible ? "p-1" : "inventory-item-tooltip--incompatible p-1 text-red-400"}>
-            <h3 className="text-[14px] font-medium text-white">
+            <h3 className={`text-[14px] font-medium ${item.rarity && item.rarity !== "Comun" ? ITEM_RARITY_COLORS[item.rarity].text : "text-white"}`}>
                 {item.name}{item.upgradeLv > 0 ? ` +${item.upgradeLv}` : ""}
             </h3>
             <p className="text-[11px] pt-1" style={{ color: "#d9d9d9" }}>Desde el nivel: {item.lvReq}</p>

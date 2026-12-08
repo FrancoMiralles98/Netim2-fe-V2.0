@@ -1,5 +1,6 @@
 import type { ApplyBuffResponse, BuyEquipmentSlotResponse, CharacterSession, CharacterSummary, DiscardInventoryItemResponse, EquipItemResponse, GameConfigResponse, IncreaseCharacterAttributeResponse, MergeInventoryItemsResponse, MoveInventoryItemResponse, OpenChestResponse, SelectEquipmentResponse, SplitInventoryItemResponse, UnequipItemResponse, UsePotionResponse, UseReservePotionResponse } from "netim2-shared";
 import type { SessionEndReason } from "./session-end-reason.type";
+import type { EnchantItemResponse } from "netim2-shared";
 import type { UpgradeForgeItemResponse } from "netim2-shared";
 import type { InsertStoneResponse } from "netim2-shared";
 import type { ExtractStoneResponse } from "netim2-shared";
@@ -12,6 +13,7 @@ import type { BuyShopItemResponse, SellShopItemResponse } from "netim2-shared";
 
 
 export interface CharacterSessionContextValue {
+    applyEnchantResponse: (characterId: string, response: EnchantItemResponse) => void;
     applyStoneCleaningResponse: (characterId: string, response: CleanStonesResponse) => void;
     applyStoneExtractionResponse: (characterId: string, response: ExtractStoneResponse) => void;
     applyStoneInsertionResponse: (characterId: string, response: InsertStoneResponse) => void;

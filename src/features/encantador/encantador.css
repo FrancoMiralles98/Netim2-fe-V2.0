@@ -1,0 +1,12 @@
+.encantador-comment {
+    position: absolute;
+    top: 1.5%;
+    left: 1.5%;
+    width: 27%;
+    z-index: 31;
+    pointer-events: none;
+}
+
+.encantador-comment .speech-bubble::after {
+    left: 63%;
+}

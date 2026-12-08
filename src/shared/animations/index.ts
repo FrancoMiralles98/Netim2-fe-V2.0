@@ -1,4 +1,14 @@
 export { ItemUpgradeSparkles } from "./item-upgrade-sparkles/ItemUpgradeSparkles";
+export { EncantadorItemLevitation } from "./encantador-animations/EncantadorItemLevitation";
+export { EncantadorChanneling } from "./encantador-animations/EncantadorChanneling";
+export { EncantadorBonusReveal } from "./encantador-animations/EncantadorBonusReveal";
+export type { EncantadorBonusRevealProps } from "./encantador-animations/EncantadorBonusReveal";
+export type { EncantadorChannelingProps } from "./encantador-animations/EncantadorChanneling";
+export { EncantadorItemAura } from "./encantador-animations/EncantadorItemAura";
+export { EncantadorRarityAura } from "./encantador-animations/item-rarity-aura/EncantadorRarityAura";
+export type { EncantadorRarityAuraProps } from "./encantador-animations/item-rarity-aura/EncantadorRarityAura";
+export type { EncantadorItemAuraProps } from "./encantador-animations/EncantadorItemAura";
+export type { EncantadorItemLevitationProps } from "./encantador-animations/EncantadorItemLevitation";
 export { ArtifactCrystalPulse } from "./orfebre-animations/ArtifactCrystalPulse";
 export { OrfebreEnergyThreads } from "./orfebre-animations/OrfebreEnergyThreads";
 export { OrfebreThreadConnections } from "./orfebre-animations/OrfebreThreadConnections";

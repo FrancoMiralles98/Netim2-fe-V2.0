@@ -37,6 +37,7 @@ export const EquipItemDetails = ({ item, character, showPrice = true }: { item: 
             </h3>
             <p className="text-[11px] pt-1" style={{ color: "#d9d9d9" }}>Desde el nivel: {item.lvReq}</p>
             <p className="text-[11px] pt-1" style={{ color: "#d9d9d9" }}>Item level: {item.itemLv}</p>
+            {item.especial && <p className={`pt-1 text-[12px] ${isCompatible ? "text-amber-300" : "text-red-400"}`}>[ Item Especial ]</p>}
 
             {hasBonuses && (
                 <div className="mt-2 space-y-2 text-[12px] leading-[16px]">

@@ -3,7 +3,6 @@ import { EnchantBonusCatalog } from "./EnchantBonusCatalog";
 import { EnchantAddMaterial } from "./EnchantAddMaterial";
 import { EnchantChangeMaterial } from "./EnchantChangeMaterial";
 import type { EnchantAdditionGroup } from "../utils/enchant-addition";
-import type { EnchantActionFeedback } from "../types/enchant-action-feedback";
 import { ItemLevelHelp } from "./ItemLevelHelp";
 import { EquipmentDetailHelp } from "./EquipmentDetailHelp";
 import { useState } from "react";
@@ -60,14 +59,12 @@ const BonusRows = ({ item, bonuses, slots, start = 1, showTiers = false, reveal,
     </ul>
 );
 
-export const EnchantBonusPanel = ({ item, bonuses, isPending, onAddBonus, onChangeBonus, addFeedback, changeFeedback, reveal, onRevealComplete }: {
+export const EnchantBonusPanel = ({ item, bonuses, isPending, onAddBonus, onChangeBonus, reveal, onRevealComplete }: {
     item: Extract<InventoryItem, { type: "equip" }>;
     bonuses: GetEnchantBonusesResponse;
     isPending: boolean;
     onAddBonus: (group: EnchantAdditionGroup) => void;
     onChangeBonus: (group: EnchantAdditionGroup) => void;
-    addFeedback: EnchantActionFeedback | null;
-    changeFeedback: EnchantActionFeedback | null;
     reveal: EnchantBonusReveal | null;
     onRevealComplete: (id: number) => void;
 }) => {
@@ -77,7 +74,6 @@ export const EnchantBonusPanel = ({ item, bonuses, isPending, onAddBonus, onChan
         ? item.randomImplicitBonus
         : [...item.implicitBonus, ...item.randomImplicitBonus, ...item.corruptImplicitBonus];
     const explicitBonuses = [...item.explicitBonus, ...item.corruptExplicitBonus];
-    const feedback = section === "add" ? addFeedback : section === "change" ? changeFeedback : null;
     const visibleReveal = reveal?.itemId === item.id && reveal.group === category ? reveal : null;
 
     return (
@@ -98,7 +94,7 @@ export const EnchantBonusPanel = ({ item, bonuses, isPending, onAddBonus, onChan
                         <button type="button" aria-pressed={category === "explicit"} onClick={() => setCategory("explicit")}>Explícitos <span>{explicitBonuses.length}/5</span></button>
                         <button type="button" aria-pressed={category === "6_7"} onClick={() => setCategory("6_7")}>6 / 7</button>
                     </div>
-                    <div aria-live="polite" className={`custom-scrollbar enchant-equipment__bonus-list ${category !== "implicit" ? "enchant-equipment__bonus-list--fixed" : ""}`}>
+                    <div aria-live="polite" className={`custom-scrollbar enchant-equipment__bonus-list ${category !== "implicit" ? "enchant-equipment__bonus-list--fixed" : ""} ${(section === "add" || section === "change") && category !== "implicit" ? "enchant-equipment__bonus-list--offering" : ""}`}>
                         {category === "explicit" && <BonusRows item={item} bonuses={explicitBonuses} slots={5} showTiers reveal={visibleReveal} onRevealComplete={onRevealComplete} />}
                         {section !== "add" && category === "implicit" && <>
                             <BonusRows item={item} bonuses={implicitBonuses} slots={0} />
@@ -108,9 +104,6 @@ export const EnchantBonusPanel = ({ item, bonuses, isPending, onAddBonus, onChan
                     </div>
                     {section === "add" && category !== "implicit" && <EnchantAddMaterial item={item} group={category} isPending={isPending} onAdd={() => onAddBonus(category)} />}
                     {section === "change" && category !== "implicit" && <EnchantChangeMaterial item={item} group={category} isPending={isPending} onChange={() => onChangeBonus(category)} />}
-                    {!isPending && feedback?.status === "failed" && feedback.itemId === item.id && feedback.group === category && (
-                        <p role="status" className="enchant-action-feedback text-orange-300">{feedback.message}</p>
-                    )}
                     {section === "equipment" && (
                         <dl className="enchant-equipment__details">
                             <div>
@@ -123,7 +116,14 @@ export const EnchantBonusPanel = ({ item, bonuses, isPending, onAddBonus, onChan
                             </div>
                             <div>
                                 <dt className="enchant-item-level__heading">Tipo de equipo <EquipmentDetailHelp kind="type" /></dt>
-                                <dd className={item.especial ? undefined : "text-white"}>{item.especial ? "Especial" : "Normal"}</dd>
+                                <dd className={item.especial ? undefined : "text-white"}>
+                                    {item.especial ? <span className="enchant-equipment__special-text">
+                                        Especial
+                                        <span className="enchant-equipment__special-sparkles" aria-hidden="true">
+                                            {Array.from({ length: 6 }, (_, index) => <span key={index} />)}
+                                        </span>
+                                    </span> : "Normal"}
+                                </dd>
                             </div>
                         </dl>
                     )}

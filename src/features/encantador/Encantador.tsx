@@ -9,7 +9,7 @@ import { EnchantBonusPanel } from "./components/EnchantBonusPanel";
 import { useAddEnchantBonus } from "./hooks/useAddEnchantBonus";
 import { useChangeEnchantBonus } from "./hooks/useChangeEnchantBonus";
 import { SpeechBubble } from "../../shared/speech-bubble/SpeechBubble";
-import { getEncantadorPlacementComment, getEncantadorRarityChangeComment, getEncantadorWelcomeComment } from "./encantador-comments";
+import { getEncantadorAdditionComment, getEncantadorPlacementComment, getEncantadorRarityChangeComment, getEncantadorWelcomeComment } from "./encantador-comments";
 import type { EnchantAdditionGroup } from "./utils/enchant-addition";
 import "./encantador.css";
 
@@ -23,8 +23,8 @@ export const Encantador = ({ character }: EncantadorProps) => {
     }));
     const commentSequence = useRef(0);
     const { selection, isPending: isLoadingBonuses, selectItem, clear } = useEnchantBonuses(character.id);
-    const { addBonus, isPending: isAddingBonus, feedback: addFeedback, reveal: addReveal, finishReveal: finishAddReveal } = useAddEnchantBonus(character.id);
-    const { changeBonus, isPending: isChangingBonus, feedback: changeFeedback, reveal: changeReveal, finishReveal: finishChangeReveal } = useChangeEnchantBonus(character.id);
+    const { addBonus, isPending: isAddingBonus, reveal: addReveal, finishReveal: finishAddReveal } = useAddEnchantBonus(character.id);
+    const { changeBonus, isPending: isChangingBonus, reveal: changeReveal, finishReveal: finishChangeReveal } = useChangeEnchantBonus(character.id);
     const isPending = isLoadingBonuses || isAddingBonus || isChangingBonus;
     const selectedItem = character.inventario.find(
         (item): item is Extract<InventoryItem, { type: "equip" }> => item.id === selection?.itemId && item.type === "equip",
@@ -47,8 +47,10 @@ export const Encantador = ({ character }: EncantadorProps) => {
         const previousRarity = selectedItem.rarity;
         setComment(null);
         const response = await (operation === "add" ? addBonus : changeBonus)(selectedItem.id, group);
-        if (response?.outcome !== "success") return;
-        const text = getEncantadorRarityChangeComment(previousRarity, response.item.rarity);
+        if (!response) return;
+        const text = operation === "add"
+            ? getEncantadorAdditionComment(response.outcome, previousRarity, response.item.rarity)
+            : response.outcome === "success" ? getEncantadorRarityChangeComment(previousRarity, response.item.rarity) : null;
         if (!text) return;
         commentSequence.current += 1;
         setComment({ id: commentSequence.current, characterId: character.id, text });
@@ -79,7 +81,7 @@ export const Encantador = ({ character }: EncantadorProps) => {
                     >
                         <div style={{ width: selectedItem.size.cols * 32 * scale, height: selectedItem.size.rows * 32 * scale }}>
                             <EncantadorItemLevitation key={selectedItem.id}>
-                                <InventoryItemTooltip item={selectedItem} character={character}>
+                                <InventoryItemTooltip item={selectedItem}>
                                     <button
                                         type="button"
                                         aria-label="Retirar del Encantador"
@@ -97,7 +99,7 @@ export const Encantador = ({ character }: EncantadorProps) => {
                         </div>
                     </div>
                 )}
-                {selectedItem && selection && <EnchantBonusPanel key={selectedItem.id} item={selectedItem} bonuses={selection.bonuses} isPending={isPending} addFeedback={addFeedback} changeFeedback={changeFeedback} reveal={addReveal ?? changeReveal} onRevealComplete={id => { if (addReveal) finishAddReveal(id); else finishChangeReveal(id); }} onAddBonus={group => { void enchant("add", group); }} onChangeBonus={group => { void enchant("change", group); }} />}
+                {selectedItem && selection && <EnchantBonusPanel key={selectedItem.id} item={selectedItem} bonuses={selection.bonuses} isPending={isPending} reveal={addReveal ?? changeReveal} onRevealComplete={id => { if (addReveal) finishAddReveal(id); else finishChangeReveal(id); }} onAddBonus={group => { void enchant("add", group); }} onChangeBonus={group => { void enchant("change", group); }} />}
                 <div
                     role="region"
                     aria-label="Inventario del personaje"

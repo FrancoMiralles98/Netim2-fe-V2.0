@@ -1,10 +1,32 @@
 import type { ItemWeightRarity } from "netim2-shared";
 
 const WELCOME_COMMENTS = [
-    "Acercate. Colocá tu equipo en el pedestal y veamos qué poder guarda.",
-    "Bienvenido. Traé tu equipo; tengo las manos listas y la magia despierta.",
-    "Pasá. Los bonus cambian, pero la paciencia también hace su magia.",
-    "Mostrame tu equipo. A veces basta un encantamiento para despertar su poder.",
+    "Acercate, veamos si tu equipo tiene arreglo... mágico, claro.",
+    "El pedestal está listo. Tu suerte... eso ya veremos.",
+    "La magia nunca falla. Los materiales, a veces.",
+    "Bienvenido. ¿Otra vez buscando ese bonus perfecto?",
+    "Mostrame qué trajiste.",
+] as const;
+
+const ADDITION_SUCCESS_COMMENTS = [
+    "¿Viste? Ahora imaginate lo que podría salir en el próximo intento.",
+    "Bien, bien... ahora empieza a parecer un equipo decente.",
+    "Perfecto. Aunque todavía le falta algo, ¿no creés?",
+    "Un bonus nuevo. Dale, que todavía hay espacio para más.",
+    "Qué maravilla. Ahora traeme más recursos y seguimos.",
+    "La magia está de tu lado. Yo no desperdiciaría esta oportunidad.",
+    "Mirá cómo brilla...",
+] as const;
+
+const ADDITION_FAILURE_COMMENTS = [
+    "Falló. Pero tranquilo, tus bonus siguen ahí... por ahora.",
+    "La magia dijo que no.",
+    "Bueno... por lo menos no empeoró. Algo es algo.",
+    "No salió. ¿Probamos otra vez o ya te rendiste?",
+    "La magia no quiso colaborar. Quizás le caigas mal.",
+    "El encantamiento falló.",
+    "Qué pena... bueno, ¿tenés más materiales?",
+    "La próxima puede salir.",
 ] as const;
 
 const RARITY_ORDER: readonly ItemWeightRarity[] = ["Comun", "Magico", "Raro", "Epico", "Unico", "Ancestral"];
@@ -14,28 +36,48 @@ const RARITY_NAMES: Record<ItemWeightRarity, string> = {
 
 const RARITY_COMMENTS: Record<ItemWeightRarity, readonly string[]> = {
     Comun: [
-        "Ahora es Común. Todavía queda magia por despertar en este equipo.",
-        "Común, por ahora. El pedestal está listo si querés seguir intentándolo.",
+        "Común... bueno, alguien tiene que empezar desde abajo.",
+        "Común. Tranquilo, todavía hay margen para decepcionarnos.",
+        "La magia respondió... con el mínimo esfuerzo.",
+        "Bueno, al menos no puede bajar más de rareza.",
     ],
+
     Magico: [
-        "Ese brillo verde lo confirma: ahora es Mágico. Su energía empieza a despertar.",
-        "Mágico. Ya se siente una chispa distinta entre mis manos.",
+        "Mágico. Ahora sí, un poquito de dignidad.",
+        "Ese verde le queda bien. Aunque tampoco nos emocionemos.",
+        "Mágico... algo es algo. ¿Seguimos?",
+        "La magia empieza a despertar.",
+        "Ya superamos lo básico.",
     ],
+
     Raro: [
-        "Ahora es Raro. Mirá ese azul: sus bonus ya empiezan a hacerse notar.",
-        "Raro. No todos los equipos responden así a un encantamiento.",
+        "Raro. Mirá vos, parece que hoy tenés algo de suerte.",
+        "Ese azul empieza a gustarme. ¿Te animás a buscar algo mejor?",
+        "Interesante... no esperaba tanto de ese equipo.",
+        "Raro. No está mal, para alguien como vos.",
     ],
+
     Epico: [
-        "Épico. Ese resplandor ámbar anuncia un poder digno de respeto.",
-        "Ahora es Épico. Hasta el pedestal siente cómo vibra su energía.",
+        "Épico. Bueno, ahora sí estamos hablando de poder.",
+        "Ese brillo ámbar... hasta yo tengo que reconocerlo.",
+        "Nada mal. Aunque los verdaderos maestros buscan algo más.",
+        "Épico... ¿quién diría que ese cacharro llegaría tan lejos?",
+        "Esto ya tiene categoría.",
     ],
+
     Unico: [
-        "Único. Ese rojo no aparece todos los días; cuidá bien este equipo.",
-        "Ahora es Único. Hay poder de sobra en estos bonus.",
+        "Único... ahora sí que me estás haciendo trabajar.",
+        "Ese rojo es precioso. Casi me dan ganas de quedármelo.",
+        "Único. No todos llegan hasta acá.",
+        "Ese poder no se ve todos los días. Disfrutalo mientras puedas.",
     ],
+
     Ancestral: [
-        "Ancestral... incluso mis manos sienten su poder. Contemplá esa luz turquesa.",
-        "Ahora es Ancestral. Pocas veces he visto responder así a este pedestal.",
+        "Ancestral... imposible. Digo... exactamente como lo planeé.",
+        "Ese turquesa... hasta los dioses deben estar mirando.",
+        "Ancestral. Bueno, supongo que ya no puedo burlarme de tu equipo.",
+        "Eso que tenés entre manos vale más que todo tu inventario.",
+        "Ancestral... disfrutá el momento, no pienso repetir el milagro gratis.",
     ],
 };
 
@@ -43,28 +85,55 @@ const pick = (comments: readonly string[]) => comments[Math.floor(Math.random() 
 
 const PLACEMENT_COMMENTS: Record<ItemWeightRarity, readonly string[]> = {
     Comun: [
-        "Un equipo Común. Colocalo bien: veamos qué poder podemos despertar.",
-        "Común... todo gran equipo empieza por algún lado. Mostrame sus bonus.",
+        "¿Esto trajiste? Bueno... de algún lado hay que empezar.",
+        "Común. Mi pedestal ha visto mejores días.",
+        "¿Seguro que querés gastar magia en esto?",
+        "No te preocupes, hasta los peores equipos tienen esperanza.",
+        "Bueno, por lo menos no me va a dar pena si sale mal.",
     ],
+
     Magico: [
-        "Mágico. Ese brillo verde me dice que ya trae algo de poder.",
-        "Trajiste un equipo Mágico. Veamos cómo responde al pedestal.",
+        "Mágico. Al menos no viniste con las manos vacías.",
+        "Ese verde tiene potencial. Poquito, pero tiene.",
+        "Esto ya tiene algo de energía. Veamos si merece más.",
+        "No está mal. He visto cosas peores... muchas.",
+        "Interesante. Quizás podamos convertirlo en algo respetable.",
     ],
+
     Raro: [
-        "Un equipo Raro. Interesante... ya siento su energía azul.",
-        "Raro. Este merece que revisemos sus bonus con cuidado.",
+        "Raro. Parece que por fin estás tomando esto en serio.",
+        "Ese azul me gusta. Pero todavía podemos exigirle más.",
+        "Un equipo Raro... ¿venís a mejorarlo o a presumir?",
+        "No está nada mal. Casi parece de un aventurero competente.",
+        "Raro. Ahora sí vale la pena gastar un poco de magia.",
+        "Tiene potencial. La pregunta es si tenés los recursos.",
     ],
+
     Epico: [
-        "Épico. Ese brillo ámbar llama la atención hasta de un viejo encantador.",
-        "Trajiste un equipo Épico. Acercalo; quiero sentir esa energía.",
+        "Épico. Ah, por fin algo digno de mi pedestal.",
+        "Ese ámbar... ya me estaba aburriendo de tanta chatarra.",
+        "Un equipo Épico. ¿Querés poder o todavía más poder?",
+        "Interesante. Esta vez hasta voy a prestar atención.",
+        "Épico. No esperaba verte con algo tan decente.",
+        "Un equipo respetable. Sería una pena dejarlo así.",
     ],
+
     Unico: [
-        "Único. Tratemos este equipo con el respeto que merece.",
-        "Un equipo Único... ese rojo ya se siente entre mis manos.",
+        "Único... mirá vos, parece que te está yendo bien.",
+        "Ese rojo es magnífico. Cuidado, podría encariñarme.",
+        "Un equipo Único. ¿Seguro que querés arriesgar semejante belleza?",
+        "Esto ya es cosa seria. Espero que sepas lo que hacés.",
+        "Único. Me sorprende que todavía no lo hayas arruinado.",
+        "Qué pieza tan exquisita... casi me da pena tocarla.",
     ],
+
     Ancestral: [
-        "Ancestral... no todos los días llega algo así a mi pedestal.",
-        "Un equipo Ancestral. Esa luz turquesa guarda un poder extraordinario.",
+        "Ancestral... ¿de dónde sacaste semejante maravilla?",
+        "Ese turquesa... cuidado, mi pedestal podría enamorarse.",
+        "Un equipo Ancestral. Por primera vez, voy a cobrarte con respeto.",
+        "Esto no es un simple equipo. ¿Y vos querés que lo toque?",
+        "Ancestral... al fin trajiste algo que merece mis manos.",
+        "Impresionante. Espero que no hayas venido a presumir solamente.",
     ],
 };
 
@@ -83,4 +152,16 @@ export const getEncantadorRarityChangeComment = (before: ItemWeightRarity | unde
         ]);
     }
     return pick(RARITY_COMMENTS[after]);
+};
+
+/** Only call after a confirmed addition response, never for transport errors. */
+export const getEncantadorAdditionComment = (
+    outcome: "success" | "failed",
+    before: ItemWeightRarity | undefined,
+    after: ItemWeightRarity | undefined,
+): string => {
+    if (outcome === "failed") return pick(ADDITION_FAILURE_COMMENTS);
+    const result = pick(ADDITION_SUCCESS_COMMENTS);
+    const rarity = getEncantadorRarityChangeComment(before, after);
+    return rarity ? `${result} ${rarity}` : result;
 };

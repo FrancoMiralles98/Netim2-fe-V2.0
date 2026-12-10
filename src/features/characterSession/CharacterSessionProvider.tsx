@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CharacterFightResultResponse } from "netim2-shared";
+import type { BuyShopItemResponse, SellShopItemResponse } from "netim2-shared";
 import type { ClaimCharacterHistoryRewardsResponse, ClaimHistoryRewardsResponse } from "netim2-shared";
 import { CharacterSessionContext } from "./context/character-session.context";
+import type { UpgradeForgeItemResponse } from "netim2-shared";
+import { applyForgeResponseToCharacter } from "./utils/apply-forge-response";
+import { applyStoneInsertionResponseToCharacter } from "./utils/apply-stone-insertion-response";
+import type { InsertStoneResponse } from "netim2-shared";
+import type { ExtractStoneResponse } from "netim2-shared";
+import type { CleanStonesResponse } from "netim2-shared";
+import { applyStoneCleaningResponseToCharacter } from "./utils/apply-stone-cleaning-response";
+import { applyStoneExtractionResponseToCharacter } from "./utils/apply-stone-extraction-response";
 import { useGameSocket } from "../../api/hooks/use-game-socket";
 import { useNavigate } from "react-router";
 import { RouterPaths } from "../../app/router/router-paths.types";
@@ -19,10 +28,39 @@ import { refreshBuffsRequest } from "../inventory/api/buff.services";
 import { applyChestResponseToCharacter } from "./utils/apply-chest-response";
 import type { ClaimMissionResponse, SelectCharacterSpecialityResponse } from "netim2-shared";
 import { applySpecialitySelectionToCharacter } from "./utils/apply-speciality-selection-response";
+import type { EnchantItemResponse } from "netim2-shared";
+import { applyEnchantResponseToCharacter } from "./utils/apply-enchant-response";
 
 export const CharacterSessionProvider = ({ children }: { children: ReactNode }) => {
 
     const [character, setCharacter] = useState<CharacterSession | null>(null)
+    const applyEnchantResponse = useCallback((characterId: string, response: EnchantItemResponse) => {
+        setCharacter(current => current?.id === characterId ? applyEnchantResponseToCharacter(current, response) : current);
+    }, []);
+    const applyStoneCleaningResponse = useCallback((characterId: string, response: CleanStonesResponse) => {
+        setCharacter(current => current?.id === characterId ? applyStoneCleaningResponseToCharacter(current, response) : current);
+    }, []);
+    const applyStoneExtractionResponse = useCallback((characterId: string, response: ExtractStoneResponse) => {
+        setCharacter(current => current?.id === characterId ? applyStoneExtractionResponseToCharacter(current, response) : current);
+    }, []);
+    const applyStoneInsertionResponse = useCallback((characterId: string, response: InsertStoneResponse) => {
+        setCharacter(current => current?.id === characterId ? applyStoneInsertionResponseToCharacter(current, response) : current);
+    }, []);
+    const applyForgeUpgradeResponse = useCallback((characterId: string, response: UpgradeForgeItemResponse) => {
+        setCharacter(current => current?.id === characterId ? applyForgeResponseToCharacter(current, response) : current);
+    }, []);
+    const applyShopSaleResponse = useCallback((characterId: string, response: SellShopItemResponse) => {
+        setCharacter(current => current?.id === characterId ? {
+            ...applyMergeInventoryResponseToCharacter(current, response),
+            yang: response.yang,
+        } : current);
+    }, []);
+    const applyShopPurchaseResponse = useCallback((characterId: string, response: BuyShopItemResponse) => {
+        setCharacter(current => current?.id === characterId ? {
+            ...applySplitInventoryResponseToCharacter(current, response),
+            yang: response.yang,
+        } : current);
+    }, []);
     const [historyRewardClaims, setHistoryRewardClaims] = useState<Record<string, ClaimHistoryRewardsResponse>>({});
 
     const applyHistoryRewardsClaimResponse = useCallback((characterId: string, response: ClaimCharacterHistoryRewardsResponse) => {
@@ -331,6 +369,13 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
             applyMissionClaimResponse,
             applyFightResultResponse,
             applyHistoryRewardsClaimResponse,
+            applyShopPurchaseResponse,
+            applyShopSaleResponse,
+            applyForgeUpgradeResponse,
+            applyStoneInsertionResponse,
+            applyStoneExtractionResponse,
+            applyStoneCleaningResponse,
+            applyEnchantResponse,
             historyRewardClaims,
             runCharacterMutation,
             applySplitInventoryItemResponse,

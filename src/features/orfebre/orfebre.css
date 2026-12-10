@@ -1,0 +1,12 @@
+.orfebre-comment {
+    position: absolute;
+    top: 2%;
+    left: 17%;
+    width: 31%;
+    z-index: 31;
+    pointer-events: none;
+}
+
+.orfebre-comment .speech-bubble::after {
+    left: 6%;
+}

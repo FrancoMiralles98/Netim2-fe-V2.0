@@ -1,0 +1,30 @@
+.encantador-item-levitation {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.encantador-item-levitation__moving {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    animation: encantador-item-levitation-float var(--encantador-levitation-duration) ease-in-out infinite;
+}
+
+.encantador-item-levitation[data-paused="true"] > .encantador-item-levitation__moving {
+    animation-play-state: paused;
+}
+
+@keyframes encantador-item-levitation-float {
+    0%, 100% { transform: translateY(var(--encantador-levitation-amplitude)); }
+    50% { transform: translateY(calc(-1 * var(--encantador-levitation-amplitude))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .encantador-item-levitation__moving {
+        animation: none;
+        transform: none;
+    }
+}

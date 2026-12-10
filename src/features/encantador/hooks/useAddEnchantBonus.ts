@@ -1,0 +1,82 @@
+import { useEffect, useRef, useState } from "react";
+import { useCharacterSession } from "../../characterSession/hooks/useCharacterSession";
+import type { EnchantActionFeedback } from "../types/enchant-action-feedback";
+import { addEnchantBonusRequest } from "../api/enchant.services";
+import { getEnchantAddition, type EnchantAdditionGroup } from "../utils/enchant-addition";
+import type { EnchantItemResponse } from "netim2-shared";
+import { getEnchantBonusReveal, type EnchantBonusReveal } from "../utils/enchant-bonus-reveal";
+
+const MIN_CHANNELING_MS = 500;
+
+export const useAddEnchantBonus = (characterId: string) => {
+    const { character, gameConfig, runCharacterMutation, applyEnchantResponse } = useCharacterSession();
+    const [isPending, setIsPending] = useState(false);
+    const [feedback, setFeedback] = useState<EnchantActionFeedback | null>(null);
+    const [reveal, setReveal] = useState<EnchantBonusReveal | null>(null);
+    const sequence = useRef(0);
+    const busy = useRef(false);
+    const mounted = useRef(true);
+    const latest = useRef({ character, gameConfig });
+    useEffect(() => { latest.current = { character, gameConfig }; }, [character, gameConfig]);
+    useEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+        };
+    }, []);
+
+    const addBonus = async (itemId: string, group: EnchantAdditionGroup) => {
+        if (busy.current) return;
+        busy.current = true;
+        setIsPending(true);
+        setFeedback(null);
+        let resultReveal: EnchantBonusReveal | null = null;
+        try {
+            const response = await runCharacterMutation(characterId, async () => {
+                const { character: current, gameConfig: config } = latest.current;
+                if (!mounted.current || current?.id !== characterId) return;
+                const item = current.inventario.find(entry => entry.id === itemId);
+                if (item?.type !== "equip" || !config) throw new Error("Equipo no disponible");
+                const addition = getEnchantAddition(item, group, config.encantador.actions);
+                if (!addition) {
+                    setFeedback({ itemId, group, status: "failed", message: "No se pueden añadir más bonus de este tipo al equipo." });
+                    return;
+                }
+                if (!current.inventario.some(entry => entry.type === "utility" && entry.idItem === addition.material.idItem && entry.cantidad >= 1)) {
+                    setFeedback({ itemId, group, status: "failed", message: `Necesitas 1 ${addition.material.name} para añadir el bonus.` });
+                    return;
+                }
+                const startedAt = performance.now();
+                let result: EnchantItemResponse;
+                try {
+                    result = await addEnchantBonusRequest(characterId, addition.operation, { itemId });
+                } finally {
+                    const remaining = MIN_CHANNELING_MS - (performance.now() - startedAt);
+                    if (remaining > 0) await new Promise<void>(resolve => setTimeout(resolve, remaining));
+                }
+                applyEnchantResponse(characterId, result);
+                resultReveal = getEnchantBonusReveal(item, result, ++sequence.current);
+                return result;
+            });
+            if (mounted.current && response) {
+                setReveal(resultReveal);
+                setFeedback({ itemId, group, status: response.outcome, message: response.outcome === "success"
+                    ? "El bonus se añadió al equipo."
+                    : "El intento falló. Se consumió el material y los bonus actuales se conservaron." });
+                return response;
+            }
+        } catch (error) {
+            if (mounted.current) {
+                setFeedback({ itemId, group, status: "failed", message: error instanceof Error ? error.message : "No se pudo completar la acción. Intenta nuevamente." });
+            }
+        } finally {
+            busy.current = false;
+            if (mounted.current) {
+                setIsPending(false);
+            }
+        }
+    };
+
+    const finishReveal = (id: number) => setReveal(current => current?.id === id ? null : current);
+    return { addBonus, isPending: isPending || reveal !== null, feedback, reveal, finishReveal };
+};

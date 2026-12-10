@@ -1,0 +1,36 @@
+.encantador-bonus-reveal {
+    --bonus-reveal-progress: 0%;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    isolation: isolate;
+}
+
+.encantador-bonus-reveal__content {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 17px;
+    clip-path: inset(0 calc(100% - var(--bonus-reveal-progress)) 0 0);
+}
+
+.encantador-bonus-reveal__canvas {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 6px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.encantador-bonus-reveal[data-complete="true"] .encantador-bonus-reveal__content {
+    clip-path: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .encantador-bonus-reveal__content { clip-path: none; }
+    .encantador-bonus-reveal__canvas { display: none; }
+}

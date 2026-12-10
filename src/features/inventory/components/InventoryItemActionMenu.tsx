@@ -13,6 +13,11 @@ interface InventoryItemActionMenuProps {
     onSplit?: () => void;
     onMerge?: () => void;
     onDiscard?: () => void;
+    onSell?: () => void;
+    onForge?: () => void;
+    onGoldsmith?: () => void;
+    onEnchanter?: () => void;
+    onAddStone?: () => void;
     splitDisabled?: boolean;
     openBulkDisabled?: boolean;
 }
@@ -22,7 +27,7 @@ interface MenuPosition {
     left: number;
 }
 
-export const InventoryItemActionMenu = ({ anchorRef, onClose, onMove, onEquip, onUnequip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, splitDisabled = false, openBulkDisabled = false }: InventoryItemActionMenuProps) => {
+export const InventoryItemActionMenu = ({ anchorRef, onClose, onMove, onEquip, onUnequip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, splitDisabled = false, openBulkDisabled = false }: InventoryItemActionMenuProps) => {
     const menuRef = useRef<HTMLDivElement>(null);
     const hasFocusedRef = useRef(false);
     const [position, setPosition] = useState<MenuPosition | null>(null);
@@ -173,6 +178,31 @@ export const InventoryItemActionMenu = ({ anchorRef, onClose, onMove, onEquip, o
                     onClick={onMerge}
                 >
                     Agrupar
+                </button>
+            )}
+            {onAddStone && (
+                <button type="button" role="menuitem" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onAddStone}>
+                    Añadir piedra
+                </button>
+            )}
+            {onGoldsmith && (
+                <button type="button" role="menuitem" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onGoldsmith}>
+                    Añadir al orfebre
+                </button>
+            )}
+            {onEnchanter && (
+                <button type="button" role="menuitem" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onEnchanter}>
+                    Añadir al Encantador
+                </button>
+            )}
+            {onForge && (
+                <button type="button" role="menuitem" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onForge}>
+                    Colocar en forja
+                </button>
+            )}
+            {onSell && (
+                <button type="button" role="menuitem" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onSell}>
+                    Vender
                 </button>
             )}
             {onDiscard && (

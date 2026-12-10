@@ -1,0 +1,30 @@
+.artifact-crystal-pulse { position: absolute; inset: 0; pointer-events: none; }
+.artifact-crystal-pulse__gem {
+    position: absolute;
+    width: .7%;
+    aspect-ratio: 2 / 3;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    background: radial-gradient(ellipse, #bcffefc9 0%, #57e7d6b3 24%, #1ea9b480 48%, transparent 74%);
+    animation: artifact-crystal-breathe 2.6s ease-in-out infinite;
+}
+.artifact-crystal-pulse__gem::after {
+    content: "";
+    position: absolute;
+    inset: -85%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #3fe7c980 0%, #19aeb047 34%, transparent 72%);
+    filter: blur(2px);
+}
+.artifact-crystal-pulse__gem--left { left: 34.7%; top: 46.9%; animation-delay: -.4s; }
+.artifact-crystal-pulse__gem--center { left: 37.17%; top: 47.17%; width: 1%; animation-delay: 0s; }
+.artifact-crystal-pulse__gem--right { left: 39.4%; top: 46.9%; animation-delay: -.8s; }
+@keyframes artifact-crystal-breathe {
+    0%, 100% { opacity: .25; scale: .88; }
+    48% { opacity: 1; scale: 1.12; }
+    68% { opacity: .75; scale: 1.04; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .artifact-crystal-pulse__gem { animation: none; opacity: .65; }
+}

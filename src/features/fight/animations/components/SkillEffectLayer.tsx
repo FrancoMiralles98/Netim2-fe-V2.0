@@ -4,7 +4,7 @@ import type { FightPlaybackState } from "../animations.types";
 import type { SkillEffectMode } from "../skill-effects";
 import { getSkillEffect } from "../skill-effects";
 import { SpritesheetEffect } from "../../../../shared/animations/spritesheet/SpritesheetEffect";
-import { getProjectileAngle, getProjectileKeyframes } from "../utils/skill-effect-geometry";
+import { getSkillEffectOrientation, getProjectileKeyframes } from "../utils/skill-effect-geometry";
 
 export interface SkillEffectLayerProps {
     effect: NonNullable<FightPlaybackState["skillEffect"]>;
@@ -51,15 +51,15 @@ export const SkillEffectLayer = ({
                 y: targetRect.top + targetRect.height / 2 - fieldRect.top,
             };
 
-            if (sheet.mode === "target") {
-                orientation.style.transform = "none";
-                node.style.transform = `translate(${end.x}px, ${targetRect.bottom - fieldRect.top - 8}px)`;
+            orientation.style.transform = getSkillEffectOrientation(start, end, sheet.mode, sheet.originalDirection);
+
+            if (sheet.mode !== "projectile") {
+                const cardRect = sheet.mode === "caster" ? sourceRect : targetRect;
+                const center = sheet.mode === "caster" ? start : end;
+                node.style.transform = `translate(${center.x}px, ${cardRect.bottom - fieldRect.top - 8}px)`;
                 return;
             }
 
-            const angle = getProjectileAngle(start, end);
-            const verticalScale = Math.abs(angle) > 90 ? -1 : 1;
-            orientation.style.transform = `rotate(${angle}deg) scaleY(${verticalScale})`;
             const keyframes = getProjectileKeyframes(start, end, sheet.launchFraction);
             if (motion.current) {
                 // Keep the current time when cards resize or the page scrolls.
@@ -97,6 +97,8 @@ export const SkillEffectLayer = ({
     }, [paused, speed, sheet]);
 
     if (!sheet) return null;
+    const scalePercent = sheet.scalePercent ?? 100;
+    const scale = Number.isFinite(scalePercent) && scalePercent >= 0 ? scalePercent / 100 : 1;
 
     return (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-40">
@@ -104,8 +106,8 @@ export const SkillEffectLayer = ({
                 <div ref={direction} className="h-0 w-0">
                     <div
                         style={{
-                            width: sheet.width,
-                            height: sheet.height,
+                            width: sheet.width * scale,
+                            height: sheet.height * scale,
                             transform: `translate(${-sheet.anchorX * 100}%, ${-sheet.anchorY * 100}%)`,
                         }}
                     >

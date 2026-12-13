@@ -12,8 +12,8 @@ importers:
         specifier: ^1.18.1
         version: 1.18.1(debug@4.4.3)
       netim2-shared:
-        specifier: github:FrancoMiralles98/netim2-shared#v0.5.11
-        version: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/4487ad5d2789ff9aeccf66bbb88acfe5943f2aea
+        specifier: github:FrancoMiralles98/netim2-shared#v0.5.12
+        version: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f
       react:
         specifier: ^19.2.7
         version: 19.2.7
@@ -975,9 +975,9 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/4487ad5d2789ff9aeccf66bbb88acfe5943f2aea:
-    resolution: {gitHosted: true, integrity: sha512-GHGSOewtjrW+zjkdtB+bGDParMgNwJx/vWVkNaN9DP6hOlVO4Xm2YR5cz/t/XUGN4WCmlGz7RzX+qdoAUYPYJg==, tarball: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/4487ad5d2789ff9aeccf66bbb88acfe5943f2aea}
-    version: 0.5.11
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f:
+    resolution: {gitHosted: true, integrity: sha512-/C7QY4KUSatcC2XWDnZ9znJHI7o3YEYX+MPFQ30C/Pcy2c16NWthfpWNv90FqkX8HksouwLe1M/TkSZ5jX15mw==, tarball: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f}
+    version: 0.5.12
 
   node-releases@2.0.50:
     resolution: {integrity: sha512-J6l92tKHX6w8Jy5nO1Vuc01NoIiRGi/d6qBKVxh+IQ8Cr3b6HbVNfKiF8ZpFKufTwpwxMmce2W3iQZ861ZRyTg==}
@@ -2069,7 +2069,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/4487ad5d2789ff9aeccf66bbb88acfe5943f2aea: {}
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/c058444a77eb7bd485a1aaeffe9ddaff0ee0f85f: {}
 
   node-releases@2.0.50: {}
 

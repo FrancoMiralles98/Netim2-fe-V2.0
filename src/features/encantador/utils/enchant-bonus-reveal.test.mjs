@@ -6,6 +6,15 @@ const bonus = { bonusRef: "hp", bonusValue: 700, category: { type: "generic", ti
 const equipment = (explicitBonus = [], bonus6_7 = []) => ({ id: "equipment-1", explicitBonus, bonus6_7 });
 const response = (operation, item, outcome = "success") => ({ operation, item, outcome });
 
+test("cambiar implícitos aleatorios revela únicamente ese grupo, incluso con rolls iguales", () => {
+    const previous = { ...equipment([bonus], [bonus]), randomImplicitBonus: [bonus, bonus] };
+    const result = response("change_random_implicit", structuredClone(previous));
+    assert.deepEqual(getEnchantBonusReveal(previous, result, 10), {
+        id: 10, itemId: "equipment-1", group: "implicit", indices: [0, 1],
+    });
+    assert.equal(getEnchantBonusReveal(previous, response("change_random_implicit", { ...previous, randomImplicitBonus: [] }), 11), null);
+});
+
 test("un fallo de adición no revela bonus ni deja un evento pendiente", () => {
     const item = equipment([bonus]);
     assert.equal(getEnchantBonusReveal(item, response("add_explicit", item, "failed"), 1), null);

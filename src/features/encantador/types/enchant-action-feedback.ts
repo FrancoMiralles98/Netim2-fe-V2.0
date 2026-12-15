@@ -1,8 +1,8 @@
-import type { EnchantAdditionGroup } from "../utils/enchant-addition";
+import type { EnchantChangeGroup } from "../utils/enchant-change";
 
 export interface EnchantActionFeedback {
     itemId: string;
-    group: EnchantAdditionGroup;
+    group: EnchantChangeGroup;
     status: "success" | "failed";
     message: string;
 }

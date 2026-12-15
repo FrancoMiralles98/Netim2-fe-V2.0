@@ -1,4 +1,4 @@
-import type { CleanStonesResponse, ExtractStoneResponse, InsertStoneResponse } from "netim2-shared";
+import type { CleanStonesResponse, ExtractStoneResponse, InsertStoneResponse, RerollStoneSlotsResponse } from "netim2-shared";
 
 const WELCOME_COMMENTS = [
     "Bienvenido. ¿Venís a darle un poco más de brillo a ese equipo?",
@@ -11,9 +11,13 @@ const WELCOME_COMMENTS = [
 
 export const getOrfebreWelcomeComment = () => WELCOME_COMMENTS[Math.floor(Math.random() * WELCOME_COMMENTS.length)];
 
-type OrfebreEvent = InsertStoneResponse["event"]["type"] | ExtractStoneResponse["event"]["type"] | CleanStonesResponse["event"]["type"];
+type OrfebreEvent = InsertStoneResponse["event"]["type"] | ExtractStoneResponse["event"]["type"] | CleanStonesResponse["event"]["type"] | RerollStoneSlotsResponse["event"]["type"];
 
 const COMMENTS: Record<OrfebreEvent, readonly string[]> = {
+    stone_slots_rerolled: [
+        "Listo. Las ranuras están listas para un nuevo comienzo.",
+        "El equipo tiene una nueva distribución. Veamos qué piedras elegís ahora.",
+    ],
     stone_inserted: [
         "Entró como si hubiera nacido para estar ahí.",
         "¿Viste? Cuando traés buen material, yo hago magia.",

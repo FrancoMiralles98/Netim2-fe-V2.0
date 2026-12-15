@@ -44,7 +44,7 @@ export const EquipItemDetails = ({ item, character, showPrice = true }: { item: 
                     <ImplicitBonuses bonuses={item.implicitBonus} />
                     <RandomImplicitBonuses bonuses={item.randomImplicitBonus} />
                     <CorruptImplicitBonuses bonuses={item.corruptImplicitBonus} />
-                    <ExplicitBonuses bonuses={item.explicitBonus} />
+                    <ExplicitBonuses bonuses={item.explicitBonus} highlightBlocked />
                     <BonusSixSeven bonuses={item.bonus6_7} />
                     <CorruptExplicitBonuses bonuses={item.corruptExplicitBonus} />
                 </div>

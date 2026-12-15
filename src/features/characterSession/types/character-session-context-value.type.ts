@@ -5,6 +5,7 @@ import type { UpgradeForgeItemResponse } from "netim2-shared";
 import type { InsertStoneResponse } from "netim2-shared";
 import type { ExtractStoneResponse } from "netim2-shared";
 import type { CleanStonesResponse } from "netim2-shared";
+import type { RerollStoneSlotsResponse } from "netim2-shared";
 import type { QuickHealResponse } from "netim2-shared";
 import type { ClaimMissionResponse, SelectCharacterSpecialityResponse } from "netim2-shared";
 import type { CharacterFightResultResponse } from "netim2-shared";
@@ -13,6 +14,7 @@ import type { BuyShopItemResponse, SellShopItemResponse } from "netim2-shared";
 
 
 export interface CharacterSessionContextValue {
+    applyStoneSlotsResponse: (characterId: string, response: RerollStoneSlotsResponse) => void;
     applyEnchantResponse: (characterId: string, response: EnchantItemResponse) => void;
     applyStoneCleaningResponse: (characterId: string, response: CleanStonesResponse) => void;
     applyStoneExtractionResponse: (characterId: string, response: ExtractStoneResponse) => void;

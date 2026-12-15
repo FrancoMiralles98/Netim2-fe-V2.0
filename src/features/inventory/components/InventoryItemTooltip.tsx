@@ -22,6 +22,8 @@ interface InventoryItemTooltipProps {
     showStock?: boolean;
     menuOpen?: boolean;
     suppressTooltip?: boolean;
+    selectionMode?: boolean;
+    selectionQuantity?: number;
     onToggleMenu?: () => void;
     onCloseMenu?: () => void;
     onMove?: () => void;
@@ -41,7 +43,7 @@ interface InventoryItemTooltipProps {
     splitDisabled?: boolean;
     openBulkDisabled?: boolean;
     quantityOpen?: boolean;
-    quantityAction?: "use" | "split" | "openBulk" | "sell";
+    quantityAction?: "use" | "split" | "openBulk" | "sell" | "selectSale";
     onConfirmQuantity?: (quantity: number) => void;
     onCloseQuantity?: () => void;
 }
@@ -55,6 +57,8 @@ export const InventoryItemTooltip = ({
     showStock = true,
     menuOpen = false,
     suppressTooltip = false,
+    selectionMode = false,
+    selectionQuantity = 0,
     onToggleMenu,
     onCloseMenu,
     onMove,
@@ -96,9 +100,10 @@ export const InventoryItemTooltip = ({
                 className="h-full w-full cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#e9cf99]"
                 role={hasActions ? "button" : "group"}
                 tabIndex={0}
-                aria-label={hasActions ? `Acciones de ${item.name}` : item.name}
-                aria-haspopup={hasActions ? "menu" : undefined}
-                aria-expanded={hasActions ? menuOpen : undefined}
+                aria-label={selectionMode ? selectionQuantity > 0 ? `Quitar ${item.name} de la venta, ${selectionQuantity} unidades seleccionadas` : `Seleccionar ${item.name} para vender` : hasActions ? `Acciones de ${item.name}` : item.name}
+                aria-pressed={selectionMode ? selectionQuantity > 0 : undefined}
+                aria-haspopup={hasActions && !selectionMode ? "menu" : undefined}
+                aria-expanded={hasActions && !selectionMode ? menuOpen : undefined}
                 aria-describedby={isOpen && !suppressTooltip && hasDetails ? tooltipId : undefined}
                 onMouseEnter={openTooltip}
                 onMouseLeave={() => setIsOpen(false)}
@@ -125,7 +130,7 @@ export const InventoryItemTooltip = ({
                     anchorRef={triggerRef}
                     maxQuantity={quantityAction === "split" ? item.cantidad - 1 : item.cantidad}
                     action={quantityAction}
-                    saleUnitPrice={quantityAction === "sell" ? item.price : undefined}
+                    saleUnitPrice={quantityAction === "sell" || quantityAction === "selectSale" ? item.price : undefined}
                     onConfirm={onConfirmQuantity}
                     onClose={onCloseQuantity}
                 />

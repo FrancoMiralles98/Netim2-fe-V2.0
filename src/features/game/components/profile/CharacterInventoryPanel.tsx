@@ -3,6 +3,7 @@ import { Inventory } from "../../../inventory/Inventory";
 import { useCharacterSession } from "../../../characterSession/hooks/useCharacterSession";
 import { AppliedBuffTooltip } from "./AppliedBuffTooltip";
 import { useQuickHeal } from "../../../inventory/hooks/useQuickHeal";
+import { getItemImagePath } from "../../../inventory/getItemImagePath";
 
 export const CharacterInventoryPanel = ({ character }: { character: CharacterSession }) => {
     const { gameConfig } = useCharacterSession();
@@ -50,7 +51,7 @@ export const CharacterInventoryPanel = ({ character }: { character: CharacterSes
                     <h3 className="text-[16px] font-semibold">Montura:</h3>
                     {character.montura ? (
                         <div className="flex min-w-0 items-center gap-2">
-                            <img src={character.montura.img} alt="" className="h-[32px] w-[32px] shrink-0 object-contain" />
+                            <img src={getItemImagePath(character.montura.idItem) ?? undefined} alt="" className="h-[32px] w-[32px] shrink-0 object-contain" />
                             <span className="truncate text-[12px] text-[#c7ced8]">{character.montura.montura.name}</span>
                         </div>
                     ) : (

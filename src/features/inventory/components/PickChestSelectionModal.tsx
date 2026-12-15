@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CharacterSession, IdItemList, ItemDTO, RewardOptions } from "netim2-shared";
+import type { CharacterSession, IdItemList, ItemDTO } from "netim2-shared";
 import { ItemSpecialImage } from "../../../shared/animations";
 import type { PickChestSelection } from "../hooks/useChestActions";
 import { getItemImagePath } from "../getItemImagePath";
@@ -11,9 +11,8 @@ import { BuffItemDetails } from "./BuffItemDetails";
 import { UtilityItemDetails } from "./UtilityItemDetails";
 import { StoneItemDetails } from "./StoneItemDetails";
 
-const PickChestItemOption = ({ item, rewardOptions, character, selected, disabled, onToggle }: {
+const PickChestItemOption = ({ item, character, selected, disabled, onToggle }: {
     item: ItemDTO;
-    rewardOptions?: RewardOptions;
     character: Pick<CharacterSession, "lv" | "raza">;
     selected: boolean;
     disabled: boolean;
@@ -22,12 +21,8 @@ const PickChestItemOption = ({ item, rewardOptions, character, selected, disable
     const buttonRef = useRef<HTMLButtonElement>(null);
     const tooltipId = useId();
     const [showDetails, setShowDetails] = useState(false);
-    const upgrade = rewardOptions?.upgradeChances;
-    const quantity = rewardOptions?.cantidadChances;
-    const upgradeLabel = upgrade && (upgrade.min === upgrade.max
-        ? `+${upgrade.min}` : `+${upgrade.min} a +${upgrade.max}`);
-    const quantityLabel = quantity && (quantity.min === quantity.max
-        ? `×${quantity.min}` : `×${quantity.min} a ×${quantity.max}`);
+    const upgradeLabel = "upgradeLv" in item ? `+${item.upgradeLv}` : undefined;
+    const quantityLabel = item.type === "utility" ? `×${item.cantidad}` : undefined;
 
     return (
         <>
@@ -45,10 +40,9 @@ const PickChestItemOption = ({ item, rewardOptions, character, selected, disable
                 className={`flex min-h-[180px] flex-col items-center justify-center gap-1 rounded border p-2 text-center text-xs text-[#e9cf99] ${selected ? "border-emerald-300 bg-emerald-900/30" : "border-[#695332] bg-[#15120e] hover:border-[#c69a55]"} disabled:cursor-not-allowed disabled:opacity-40`}
             >
                 <span className="flex h-24 items-center justify-center">
-                    <ItemSpecialImage item={item} src={getItemImagePath(item.idItem) ?? item.img} alt="" className="[image-rendering:pixelated]" />
+                    <ItemSpecialImage item={item} src={getItemImagePath(item.idItem) ?? ""} alt="" className="[image-rendering:pixelated]" />
                 </span>
-                <span className="line-clamp-2">{item.name}{upgradeLabel && upgrade?.min === upgrade?.max ? ` ${upgradeLabel}` : ""}</span>
-                {upgradeLabel && upgrade?.min !== upgrade?.max && <span className="text-[11px] text-emerald-200">Mejora posible: {upgradeLabel}</span>}
+                <span className="line-clamp-2">{item.name}{upgradeLabel ? ` ${upgradeLabel}` : ""}</span>
                 {quantityLabel && <span className="text-[11px] text-emerald-200">Cantidad: {quantityLabel}</span>}
             </button>
             {showDetails && !disabled && (
@@ -60,8 +54,8 @@ const PickChestItemOption = ({ item, rewardOptions, character, selected, disable
                                 : <UtilityItemDetails item={item} />}
                     {(upgradeLabel || quantityLabel) && (
                         <div className="mt-2 border-t border-[#8e683b]/60 pt-2 text-xs text-[#e9cf99]">
-                            {upgradeLabel && <p>Mejora posible: {upgradeLabel}</p>}
-                            {quantityLabel && <p>Cantidad posible: {quantityLabel}</p>}
+                            {upgradeLabel && <p>Mejora: {upgradeLabel}</p>}
+                            {quantityLabel && <p>Cantidad: {quantityLabel}</p>}
                         </div>
                     )}
                 </InventoryTooltipPortal>
@@ -103,7 +97,6 @@ export const PickChestSelectionModal = ({ selection, character, isPending, onCon
                             <PickChestItemOption
                                 key={item.idItem}
                                 item={item}
-                                rewardOptions={reward.rewardOptions}
                                 character={character}
                                 selected={selectedIds.includes(item.idItem)}
                                 disabled={isPending || (remaining === 0 && !selectedIds.includes(item.idItem))}

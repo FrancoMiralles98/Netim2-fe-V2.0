@@ -3,8 +3,7 @@ import { createPortal } from "react-dom";
 import type { ItemDTO } from "netim2-shared";
 import { InventoryItemVisual } from "../../inventory/components/InventoryItemVisual";
 
-export const StoneExtractionModal = ({ item, isCleaning = false, onCancel, onConfirm }: { item: ItemDTO; isCleaning?: boolean; onCancel: () => void; onConfirm: () => void }) => {
-    const actionLabel = isCleaning ? "Limpiar piedra" : "Extraer piedra";
+export const StoneExtractionModal = ({ item, isCleaning = false, actionLabel = isCleaning ? "Limpiar piedra" : "Extraer piedra", maxSlots, onCancel, onConfirm }: { item: ItemDTO; isCleaning?: boolean; actionLabel?: string; maxSlots?: number; onCancel: () => void; onConfirm: () => void }) => {
     const dialog = useRef<HTMLDialogElement>(null);
     useEffect(() => {
         const element = dialog.current;
@@ -16,6 +15,7 @@ export const StoneExtractionModal = ({ item, isCleaning = false, onCancel, onCon
     return createPortal(
         <dialog ref={dialog} onCancel={event => { event.preventDefault(); onCancel(); }} aria-labelledby="stone-extraction-title" className="fixed inset-0 m-auto w-[380px] max-w-[calc(100%-32px)] rounded border border-[#a98952] bg-[#11100e] p-6 text-center font-sans text-sm text-[#eee0c5] shadow-2xl backdrop:bg-black/60">
             <h2 id="stone-extraction-title" className="font-serif text-lg text-[#efd09a]">{actionLabel}</h2>
+            {maxSlots !== undefined && <p className="mt-4 text-xs">Este equipo puede obtener un máximo de <span className="text-[#efd09a]">{maxSlots} ranuras</span>.</p>}
             <p className="mt-4 text-xs">Esta acción requiere 1 unidad del siguiente ítem:</p>
             <div className="mt-3 flex items-center justify-center gap-3">
                 <div className="size-10 shrink-0 bg-[url('/game/Slot_Piedra.png')] bg-cover p-1"><InventoryItemVisual item={item} showIndicators={false} /></div>

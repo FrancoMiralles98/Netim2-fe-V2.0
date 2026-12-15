@@ -1,5 +1,6 @@
 import type { CombatAttackPlayback, CombatHitResult, FightPlaybackPayload } from "netim2-shared";
 import type { PlaybackEventEntry } from "./animations.types";
+import { getSkillEffect } from "./skill-effects";
 
 interface StepContext {
     turnNumber: number;
@@ -7,16 +8,31 @@ interface StepContext {
     targetId: string;
 }
 
-export type PlaybackStep =
+export type AtomicPlaybackStep =
     | { type: "event"; entry: PlaybackEventEntry; fast: boolean }
     | (StepContext & { type: "modifiers"; attack: CombatAttackPlayback })
     | (StepContext & { type: "hit"; hit: CombatHitResult; totalHits: number })
     | (StepContext & { type: "hit-status"; hit: CombatHitResult });
 
+export type PlaybackStep = AtomicPlaybackStep | { type: "skill-attack"; steps: AtomicPlaybackStep[] };
+
+const groupSkillAttack = (steps: AtomicPlaybackStep[]): PlaybackStep[] => {
+    const start = steps.findIndex(step => step.type === "event"
+        && step.entry.event.type === "action_selected"
+        && step.entry.event.action.type === "use_damage_skill"
+        && getSkillEffect(step.entry.event.action.skillId));
+    let end = -1;
+    for (let index = start + 1; index < steps.length; index++) {
+        if (steps[index].type === "hit" || steps[index].type === "hit-status") end = index;
+    }
+    if (start < 0 || end < start) return steps;
+    return [...steps.slice(0, start), { type: "skill-attack", steps: steps.slice(start, end + 1) }, ...steps.slice(end + 1)];
+};
+
 /** Sustituye las consecuencias de cada ataque por sus snapshots sin duplicar los eventos legacy. */
 export const buildPlaybackSteps = (payload: FightPlaybackPayload): PlaybackStep[] =>
     payload.turns.flatMap(turn => turn.fighterTurns.flatMap(fighterTurn => {
-        const steps: PlaybackStep[] = [];
+        const steps: AtomicPlaybackStep[] = [];
         const { attack } = fighterTurn;
         const context = { turnNumber: turn.turnNumber, fighterId: fighterTurn.fighterId, targetId: fighterTurn.targetId };
         let actionStarted = false;
@@ -53,5 +69,5 @@ export const buildPlaybackSteps = (payload: FightPlaybackPayload): PlaybackStep[
                 fast: Boolean(attack && actionStarted),
             });
         }
-        return steps;
+        return groupSkillAttack(steps);
     }));

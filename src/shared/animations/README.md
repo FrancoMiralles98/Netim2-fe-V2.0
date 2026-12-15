@@ -125,7 +125,7 @@ import { SpritesheetEffect } from "./shared/animations";
 
 // Mantener la configuración estable, fuera del componente.
 const dragon = {
-    src: "/spritesheets/dragon-fire-41.webp",
+    src: "/spritesheets/chaman/dragon-fire-41-clean.webp",
     columns: 6,
     rows: 4,
     frameCount: 24,
@@ -179,7 +179,7 @@ A 24 FPS dura 46/24 segundos, aproximadamente 1,92 segundos.
 
 `getAuraEffect(skillId)`, en `src/features/fight/animations/aura-effects.ts`,
 registra las spritesheets que se repiten mientras están en `activeAuras`.
-La skill 42 usa `/spritesheets/dragon-strength-aura-42.webp`, con 36 cuadros
+La skill 42 usa `/spritesheets/chaman/dragon-strength-aura-42.webp`, con 36 cuadros
 a 24 FPS y un ciclo de 1,5 segundos en dirección normal. La esfera celeste
 mantiene su posición, tamaño y contorno; el interior cambia suavemente de luz
 mientras los aros dorados y violetas oscilan alrededor. El WebP sin pérdida
@@ -188,7 +188,7 @@ La referencia visual es una superficie de 400×220 px con la card de 257×60 px
 en x=50, y=80, y la esfera centrada en x=303, y=80, junto a la esquina superior
 derecha. `cardBounds` mantiene esa ubicación con el tamaño real de la card.
 
-La skill 43 usa `/spritesheets/blessing-arc-aura-43.webp`, con
+La skill 43 usa `/spritesheets/chaman/blessing-arc-aura-43.webp`, con
 36 fotogramas a 24 FPS y `direction: "normal"`. Las siluetas puntiagudas
 azules y las esferas celestes forman dos arcos laterales abiertos.
 El centro queda transparente. El diseño generado tiene una oscilación
@@ -202,7 +202,7 @@ x=71,5, y=90 dentro de esa superficie. `cardBounds` conserva esta alineación
 con las dimensiones reales de la card. El margen transparente mantiene
 visibles el resplandor y los extremos de ambos arcos.
 
-La skill 44 usa `/spritesheets/golden-aura-44.webp`, con 36 cuadros a 24 FPS
+La skill 44 usa `/spritesheets/chaman/golden-aura-44.webp`, con 36 cuadros a 24 FPS
 y `direction: "normal"`. El aura amarilla se dibuja por delante de la card.
 El WebP sin pérdida mide 4524×2040 px, distribuido en 6×6 celdas de 754×340 px.
 Cada celda se diseñó a resolución doble para una superficie de 377×170 px
@@ -280,7 +280,33 @@ La spritesheet horizontal de la skill 39 usa WebP con transparencia, cuadrícula
 4×6 y celdas de 448×256 px en `dragon-projectile-39-v2.webp`. Incluye márgenes
 transparentes para el estallido final. Se generó con IA usando la imagen de referencia
 del dragón amarillo horizontal. El prompt está en
-`public/spritesheets/dragon-projectile-39-prompt.md`.
+`public/spritesheets/chaman/dragon-projectile-39-prompt.md`.
+
+### Sincronizar impactos con una skill
+
+En `features/fight/animations/skill-effects.ts`, `hitTimings` indica el porcentaje
+de la duración completa del spritesheet en el que se resuelve cada golpe:
+
+```ts
+hitTimings: [50, 60, 100],
+```
+
+En una animación de 1500 ms, los impactos ocurren a los 750, 900 y 1500 ms.
+El daño, la curación, el reflejo y los estados de cada snapshot se aplican juntos;
+varios estados se muestran en una misma línea en ese instante.
+
+- Sin valores (`[]` o propiedad omitida), el primer golpe ocurre al terminar la
+  animación y los siguientes cada 450 ms.
+- Si faltan valores, los golpes restantes empiezan al final, separados por 450 ms
+  y sin coincidir con un golpe ya programado al 100%.
+- Los valores sobrantes se ignoran. Porcentajes iguales permiten simultaneidad.
+- Se conserva el orden de los golpes del backend: un porcentaje menor al anterior
+  se ejecuta junto al anterior. Los valores finitos se limitan a 1–100; un valor
+  no finito utiliza la regla de los golpes sin porcentaje.
+- Pausa, velocidad y reinicio se aplican al mismo reloj de reproducción. No se
+  modifica la respuesta del backend ni el recorrido del proyectil.
+
+Las skills sin spritesheet y los ataques básicos conservan su flujo existente.
 
 ## ItemBorderGlint
 

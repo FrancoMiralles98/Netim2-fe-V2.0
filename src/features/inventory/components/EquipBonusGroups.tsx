@@ -2,6 +2,7 @@ import type { BonusInItem } from "netim2-shared";
 
 interface BonusGroupProps {
     bonuses: BonusInItem[];
+    highlightBlocked?: boolean;
 }
 
 const formatBonusValue = (bonus: BonusInItem) => {
@@ -20,19 +21,20 @@ const isNegativeBonus = (bonus: BonusInItem) =>
         ? bonus.bonusValue < 0
         : bonus.bonusValue.min < 0 || bonus.bonusValue.max < 0;
 
-const BonusGroup = ({ bonuses, color }: BonusGroupProps & { color: string }) => {
+const BonusGroup = ({ bonuses, color, highlightBlocked = false }: BonusGroupProps & { color: string }) => {
     if (bonuses.length === 0) return null;
 
     return (
         <div className={`space-y-1 ${color}`}>
             {bonuses.map((bonus, index) => {
                 const negative = isNegativeBonus(bonus);
+                const blocked = highlightBlocked && bonus.blocked === true;
 
                 return (
                     <p
                         key={`${bonus.bonusRef}-${index}`}
-                        className={negative ? "text-red-300/75" : undefined}
-                        style={negative ? { color: "oklch(80.8% 0.114 19.571 / 75%)" } : undefined}
+                        className={!blocked && negative ? "text-red-300/75" : undefined}
+                        style={blocked ? { color: "#e4be70" } : negative ? { color: "oklch(80.8% 0.114 19.571 / 75%)" } : undefined}
                     >
                         {bonus.bonusFullName} {formatBonusValue(bonus)}
                     </p>
@@ -60,8 +62,8 @@ export const CorruptImplicitBonuses = ({ bonuses }: BonusGroupProps) => (
     <BonusGroup bonuses={bonuses} color={corruptImplicit} />
 );
 
-export const ExplicitBonuses = ({ bonuses }: BonusGroupProps) => (
-    <BonusGroup bonuses={bonuses} color={explicitColor} />
+export const ExplicitBonuses = ({ bonuses, highlightBlocked }: BonusGroupProps) => (
+    <BonusGroup bonuses={bonuses} color={explicitColor} highlightBlocked={highlightBlocked} />
 );
 
 export const CorruptExplicitBonuses = ({ bonuses }: BonusGroupProps) => (

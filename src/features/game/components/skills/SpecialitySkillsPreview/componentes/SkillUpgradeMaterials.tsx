@@ -30,7 +30,7 @@ export const SkillUpgradeMaterials = ({ items }: { items: Extract<SkillUpgradeCo
             return <div key={index} className="shrink-0" style={{ width: base.size.cols * INVENTORY_SLOT_SIZE, height: base.size.rows * INVENTORY_SLOT_SIZE }}>
                 <InventoryItemTooltip item={item} character={character ?? undefined}>
                 <div className="relative" style={{ width: base.size.cols * INVENTORY_SLOT_SIZE, height: base.size.rows * INVENTORY_SLOT_SIZE, backgroundImage: "url('/game/inventory/bg_item.png')", backgroundSize: `${INVENTORY_SLOT_SIZE}px ${INVENTORY_SLOT_SIZE}px` }}>
-                    <ItemSpecialImage item={base} src={getItemImagePath(base.idItem) ?? base.img} alt={base.name} className="h-full w-full object-contain" />
+                    <ItemSpecialImage item={base} src={getItemImagePath(base.idItem) ?? ""} alt={base.name} className="h-full w-full object-contain" />
                     <span className="absolute right-[2px] bottom-[1px] text-[11px] font-semibold text-white drop-shadow-[0_1px_2px_#000]">{cost.amount}</span>
                 </div>
                 </InventoryItemTooltip>

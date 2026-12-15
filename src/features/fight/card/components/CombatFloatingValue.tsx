@@ -167,7 +167,7 @@ export const CombatFloatingValue = ({
             />
 
             {/* Valor */}
-            <span>
+            <span className="[text-shadow:0_2px_3px_rgba(0,0,0,0.9),0_0_2px_#000]">
                 {config.sign}
                 {config.amount}
             </span>

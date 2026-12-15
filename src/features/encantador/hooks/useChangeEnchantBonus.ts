@@ -1,9 +1,9 @@
-import { getEnchantChange } from "../utils/enchant-change";
+import { getEnchantChange, type EnchantChangeGroup } from "../utils/enchant-change";
 import { useEffect, useRef, useState } from "react";
 import { useCharacterSession } from "../../characterSession/hooks/useCharacterSession";
 import type { EnchantActionFeedback } from "../types/enchant-action-feedback";
-import { changeEnchantBonusRequest } from "../api/enchant.services";
-import { type EnchantAdditionGroup } from "../utils/enchant-addition";
+import { changeEnchantBonusRequest, changeRandomImplicitRequest } from "../api/enchant.services";
+import { useModal } from "../../../shared/modal/hooks/useModal";
 import type { EnchantItemResponse } from "netim2-shared";
 import { getEnchantBonusReveal, type EnchantBonusReveal } from "../utils/enchant-bonus-reveal";
 
@@ -11,6 +11,7 @@ const MIN_CHANNELING_MS = 500;
 
 export const useChangeEnchantBonus = (characterId: string) => {
     const { character, gameConfig, runCharacterMutation, applyEnchantResponse } = useCharacterSession();
+    const { showErrorModal, showNotificationModal } = useModal();
     const [isPending, setIsPending] = useState(false);
     const [feedback, setFeedback] = useState<EnchantActionFeedback | null>(null);
     const [reveal, setReveal] = useState<EnchantBonusReveal | null>(null);
@@ -26,7 +27,7 @@ export const useChangeEnchantBonus = (characterId: string) => {
         };
     }, []);
 
-    const changeBonus = async (itemId: string, group: EnchantAdditionGroup) => {
+    const changeBonus = async (itemId: string, group: EnchantChangeGroup) => {
         if (busy.current) return;
         busy.current = true;
         setIsPending(true);
@@ -41,16 +42,20 @@ export const useChangeEnchantBonus = (characterId: string) => {
                 const addition = getEnchantChange(item, group, config.encantador.actions);
                 if (!addition) {
                     setFeedback({ itemId, group, status: "failed", message: "Este equipo no tiene bonus de este tipo para cambiar o no admite esta acción." });
+                    showNotificationModal({ title: "Este equipo no tiene bonus de este tipo para cambiar o no admite esta acción." });
                     return;
                 }
                 if (!current.inventario.some(entry => entry.type === "utility" && entry.idItem === addition.material.idItem && entry.cantidad >= 1)) {
                     setFeedback({ itemId, group, status: "failed", message: `Necesitas 1 ${addition.material.name} para cambiar los bonus.` });
+                    showNotificationModal({ title: `Necesitás 1 ${addition.material.name} para cambiar los bonus.` });
                     return;
                 }
                 const startedAt = performance.now();
                 let result: EnchantItemResponse;
                 try {
-                    result = await changeEnchantBonusRequest(characterId, addition.operation, { itemId });
+                    result = addition.operation === "change_random_implicit"
+                        ? await changeRandomImplicitRequest(characterId, { itemId })
+                        : await changeEnchantBonusRequest(characterId, addition.operation, { itemId });
                 } finally {
                     const remaining = MIN_CHANNELING_MS - (performance.now() - startedAt);
                     if (remaining > 0) await new Promise<void>(resolve => setTimeout(resolve, remaining));
@@ -68,6 +73,7 @@ export const useChangeEnchantBonus = (characterId: string) => {
             }
         } catch (error) {
             if (mounted.current) {
+                showErrorModal(error);
                 setFeedback({ itemId, group, status: "failed", message: error instanceof Error ? error.message : "No se pudo completar la acción. Intenta nuevamente." });
             }
         } finally {

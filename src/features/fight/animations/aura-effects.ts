@@ -17,7 +17,7 @@ export interface AuraEffectConfig extends SpritesheetConfig {
 
 const AURA_EFFECTS: Partial<Record<number, AuraEffectConfig>> = {
     42: {
-        src: "/spritesheets/dragon-strength-aura-42.webp",
+        src: "/spritesheets/chaman/dragon-strength-aura-42.webp",
         columns: 6,
         rows: 6,
         frameCount: 36,
@@ -31,7 +31,7 @@ const AURA_EFFECTS: Partial<Record<number, AuraEffectConfig>> = {
         direction: "normal",
     },
     43: {
-        src: "/spritesheets/blessing-arc-aura-43.webp",
+        src: "/spritesheets/chaman/blessing-arc-aura-43.webp",
         columns: 6,
         rows: 6,
         frameCount: 36,
@@ -45,7 +45,7 @@ const AURA_EFFECTS: Partial<Record<number, AuraEffectConfig>> = {
         direction: "normal",
     },
     44: {
-        src: "/spritesheets/golden-aura-44.webp",
+        src: "/spritesheets/chaman/golden-aura-44.webp",
         columns: 6,
         rows: 6,
         frameCount: 36,

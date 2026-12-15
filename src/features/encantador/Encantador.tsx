@@ -1,4 +1,4 @@
-import type { CharacterSession, InventoryItem } from "netim2-shared";
+import type { BonusInItem, CharacterSession, InventoryItem } from "netim2-shared";
 import { useRef, useState } from "react";
 import { EncantadorRarityAura, EncantadorItemLevitation } from "../../shared/animations";
 import { Inventory } from "../inventory/Inventory";
@@ -8,9 +8,11 @@ import { useEnchantBonuses } from "./hooks/useEnchantBonuses";
 import { EnchantBonusPanel } from "./components/EnchantBonusPanel";
 import { useAddEnchantBonus } from "./hooks/useAddEnchantBonus";
 import { useChangeEnchantBonus } from "./hooks/useChangeEnchantBonus";
+import { useRerollItemLv } from "./hooks/useRerollItemLv";
+import { useEnchantBonusLock, type EnchantLockMode } from "./hooks/useEnchantBonusLock";
 import { SpeechBubble } from "../../shared/speech-bubble/SpeechBubble";
 import { getEncantadorAdditionComment, getEncantadorPlacementComment, getEncantadorRarityChangeComment, getEncantadorWelcomeComment } from "./encantador-comments";
-import type { EnchantAdditionGroup } from "./utils/enchant-addition";
+import type { EnchantChangeGroup } from "./utils/enchant-change";
 import "./encantador.css";
 
 interface EncantadorProps {
@@ -25,7 +27,9 @@ export const Encantador = ({ character }: EncantadorProps) => {
     const { selection, isPending: isLoadingBonuses, selectItem, clear } = useEnchantBonuses(character.id);
     const { addBonus, isPending: isAddingBonus, reveal: addReveal, finishReveal: finishAddReveal } = useAddEnchantBonus(character.id);
     const { changeBonus, isPending: isChangingBonus, reveal: changeReveal, finishReveal: finishChangeReveal } = useChangeEnchantBonus(character.id);
-    const isPending = isLoadingBonuses || isAddingBonus || isChangingBonus;
+    const { rerollItemLv, isPending: isRerollingItemLv, revealId: itemLvRevealId } = useRerollItemLv(character.id);
+    const { setBonusLock, isPending: isLockingBonus } = useEnchantBonusLock(character.id);
+    const isPending = isLoadingBonuses || isAddingBonus || isChangingBonus || isRerollingItemLv || isLockingBonus;
     const selectedItem = character.inventario.find(
         (item): item is Extract<InventoryItem, { type: "equip" }> => item.id === selection?.itemId && item.type === "equip",
     );
@@ -42,17 +46,41 @@ export const Encantador = ({ character }: EncantadorProps) => {
         setComment({ id: commentSequence.current, characterId: character.id, text });
     };
 
-    const enchant = async (operation: "add" | "change", group: EnchantAdditionGroup) => {
+    const enchant = async (operation: "add" | "change", group: EnchantChangeGroup) => {
         if (!selectedItem || isPending) return;
         const previousRarity = selectedItem.rarity;
         setComment(null);
-        const response = await (operation === "add" ? addBonus : changeBonus)(selectedItem.id, group);
+        const response = operation === "add" && group !== "implicit"
+            ? await addBonus(selectedItem.id, group)
+            : operation === "change" ? await changeBonus(selectedItem.id, group) : undefined;
         if (!response) return;
         const text = operation === "add"
             ? getEncantadorAdditionComment(response.outcome, previousRarity, response.item.rarity)
             : response.outcome === "success" ? getEncantadorRarityChangeComment(previousRarity, response.item.rarity) : null;
         if (!text) return;
         commentSequence.current += 1;
+        setComment({ id: commentSequence.current, characterId: character.id, text });
+    };
+
+    const changeBonusLock = async (bonusRef: BonusInItem["bonusRef"], mode: EnchantLockMode) => {
+        if (!selectedItem || isPending) return;
+        setComment(null);
+        const response = await setBonusLock(selectedItem.id, bonusRef, mode);
+        if (!response) return;
+        setComment({ id: ++commentSequence.current, characterId: character.id, text: mode === "lock"
+            ? "Listo. El bonus quedó protegido para los próximos cambios."
+            : "El bonus está desbloqueado y puede volver a cambiarse." });
+    };
+
+    const changeItemLv = async () => {
+        if (!selectedItem || isPending) return;
+        setComment(null);
+        const response = await rerollItemLv(selectedItem.id);
+        if (!response) return;
+        commentSequence.current += 1;
+        const text = response.item.itemLv === response.previousItemLv
+            ? `El ItemLv volvió a salir en ${response.item.itemLv}. La magia también sabe repetir.`
+            : `Listo. El ItemLv pasó de ${response.previousItemLv} a ${response.item.itemLv}.`;
         setComment({ id: commentSequence.current, characterId: character.id, text });
     };
 
@@ -99,7 +127,7 @@ export const Encantador = ({ character }: EncantadorProps) => {
                         </div>
                     </div>
                 )}
-                {selectedItem && selection && <EnchantBonusPanel key={selectedItem.id} item={selectedItem} bonuses={selection.bonuses} isPending={isPending} reveal={addReveal ?? changeReveal} onRevealComplete={id => { if (addReveal) finishAddReveal(id); else finishChangeReveal(id); }} onAddBonus={group => { void enchant("add", group); }} onChangeBonus={group => { void enchant("change", group); }} />}
+                {selectedItem && selection && <EnchantBonusPanel key={selectedItem.id} item={selectedItem} bonuses={selection.bonuses} isPending={isPending} isRerollingItemLv={isRerollingItemLv} itemLvRevealId={itemLvRevealId} reveal={addReveal ?? changeReveal} onRevealComplete={id => { if (addReveal) finishAddReveal(id); else finishChangeReveal(id); }} onAddBonus={group => { void enchant("add", group); }} onChangeBonus={group => { void enchant("change", group); }} onRerollItemLv={() => { void changeItemLv(); }} onBonusLock={(bonusRef, mode) => { void changeBonusLock(bonusRef, mode); }} />}
                 <div
                     role="region"
                     aria-label="Inventario del personaje"

@@ -42,6 +42,15 @@
 }
 
 .venta-rapida-control:hover { filter: brightness(1.15); }
+.venta-rapida-control:disabled { opacity: .65; cursor: wait; }
+.venta-rapida-summary { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 8px; font-size: 11px; line-height: 15px; text-align: center; }
+.venta-rapida-total { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.venta-rapida-total strong { color: #ffdf83; font-variant-numeric: tabular-nums; }
+.venta-rapida-total img { width: 14px; height: 14px; object-fit: contain; }
+.venta-rapida-sell { min-width: 100px; height: 28px; padding: 0 12px; border: 1px solid #b58b55; border-radius: 2px; background: linear-gradient(#51311e, #24150e); color: #f3dfba; font-family: Georgia, serif; font-size: 14px; cursor: pointer; }
+.venta-rapida-sell:hover:not(:disabled) { border-color: #efd098; filter: brightness(1.15); }
+.venta-rapida-sell:disabled { opacity: .65; cursor: wait; }
+.venta-rapida-sell:focus-visible { outline: 1px solid #efd098; outline-offset: 2px; }
 .venta-rapida-control:focus-visible { outline: none; background: #f4d69a; }
 .venta-rapida-label { white-space: nowrap; }
 .venta-rapida-status { width: 68px; text-align: center; font-size: 12px; }

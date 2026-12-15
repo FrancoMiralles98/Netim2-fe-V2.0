@@ -1,7 +1,16 @@
 import { useId } from "react";
 import "./venta-rapida.css";
 
-export const VentaRapida = ({ activada, onChange }: { activada: boolean; onChange: (activada: boolean) => void }) => {
+interface VentaRapidaProps {
+    activada: boolean;
+    onChange: (activada: boolean) => void;
+    selectedCount: number;
+    total: number;
+    isPending: boolean;
+    onSell: () => void;
+}
+
+export const VentaRapida = ({ activada, onChange, selectedCount, total, isPending, onSell }: VentaRapidaProps) => {
     const mensajeId = useId();
 
     return (
@@ -12,6 +21,7 @@ export const VentaRapida = ({ activada, onChange }: { activada: boolean; onChang
                 aria-checked={activada}
                 aria-label="Venta rápida"
                 aria-describedby={mensajeId}
+                disabled={isPending}
                 onClick={() => onChange(!activada)}
                 className="venta-rapida-control justify-self-center"
             >
@@ -21,11 +31,12 @@ export const VentaRapida = ({ activada, onChange }: { activada: boolean; onChang
                 </span>
                 <span className="venta-rapida-status">{activada ? "Activada" : "Desactivada"}</span>
             </button>
-            <p id={mensajeId} aria-live="polite" className="flex-1 text-center text-[11px]">
-                {activada
-                    ? 'Al seleccionar "Vender" se realizara la accion automaticamente'
-                    : ""}
-            </p>
+            <div id={mensajeId} aria-live="polite" className="venta-rapida-summary">
+                {activada && (selectedCount > 0 ? <>
+                    <span className="venta-rapida-total">Total: <strong>{total.toLocaleString("es-AR")}</strong><img src="/utils/yang-icon.png" alt="Yang" /></span>
+                    <button type="button" className="venta-rapida-sell" disabled={isPending || !Number.isSafeInteger(total) || total < 0} onClick={onSell}>{isPending ? "Vendiendo…" : "Vender"}</button>
+                </> : <span>Seleccioná ítems del inventario para vender. Otro clic los quita de la selección.</span>)}
+            </div>
         </div>
     );
 };

@@ -4,8 +4,9 @@ import type { FightPlaybackState, HitVisual, PlaybackEventEntry } from "../anima
 import type { ActionSelectedEvent, AuraActivatedEvent, AuraDeactivatedEvent, AuraDurationUpdatedEvent, BasicAttackUsedEvent, BuffAppliedEvent, BuffDeactivatedEvent, BuffDurationUpdatedEvent, ControlEffectProcessedEvent, CooldownUpdatedEvent, DamageResolvedEvent, DoubleHitTriggeredEvent, FightResult, HealingResolvedEvent, HitResolvedEvent, ResourceChangedEvent, StatusEffectAppliedEvent, StatusEffectDurationUpdatedEvent, StatusEffectStackProcEvent, StatusEffectTickedEvent, StatusEffectUpdatedEvent, TurnEndedEvent, TurnStartedEvent } from "netim2-shared";
 import type { FightPlaybackSpeed, UseFightPlayBackProps } from "../use-fight-play-back.type";
 import { getSkillEffect } from "../skill-effects";
-import { buildPlaybackSteps, type PlaybackStep } from "../build-playback-steps";
+import { buildPlaybackSteps, type AtomicPlaybackStep, type PlaybackStep } from "../build-playback-steps";
 import { applyCombatHit, applyHitStatus, getHitVisuals, getHitStatusNotice, getModifierNotice } from "../hit-presentation";
+import { getSkillHitTimes } from "../utils/skill-hit-timings";
 
 const HIT_INTERVAL_MS = 450;
 const HIT_VISUAL_DURATION_MS = 1000;
@@ -180,7 +181,9 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
                     eventIndexRef.current
                     ];
 
-                if (playbackEntry.type === "event") {
+                if (playbackEntry.type === "skill-attack") {
+                    await playSkillAttack(playbackEntry);
+                } else if (playbackEntry.type === "event") {
                     await playEvent(playbackEntry.entry, playbackEntry.fast);
                 } else {
                     await playAttackStep(playbackEntry);
@@ -342,14 +345,14 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
         setPlayback(current => ({ ...current, hitVisuals: visuals }));
     };
 
-    const playAttackStep = async (step: Exclude<PlaybackStep, { type: "event" }>) => {
+    const playAttackStep = async (step: Exclude<AtomicPlaybackStep, { type: "event" }>, waitAfter = true) => {
         if (step.type === "modifiers") {
             const text = getModifierNotice(step.attack.modifiers);
             if (text) {
                 addHitVisuals([{ type: "notice", fighterId: step.fighterId, text, colorClass: "text-yellow-300" }]);
             }
             setPlayback(current => ({ ...current, hitSequence: { current: 0, total: step.attack.modifiers.executedHitCount } }));
-            await wait(HIT_INTERVAL_MS);
+            if (waitAfter) await wait(HIT_INTERVAL_MS);
             return;
         }
         if (step.type === "hit-status") {
@@ -361,7 +364,7 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
                 colorClass: "text-slate-200",
                 parts: notices.map(({ text, colorClass }) => ({ text, colorClass })),
             }]);
-            await wait(HIT_INTERVAL_MS);
+            if (waitAfter) await wait(HIT_INTERVAL_MS);
             return;
         }
         const { hit } = step;
@@ -383,12 +386,47 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
             } : undefined,
         }));
         addHitVisuals(getHitVisuals(hit, getNextFloatingAnimationId));
-        await wait(HIT_INTERVAL_MS);
+        if (waitAfter) await wait(HIT_INTERVAL_MS);
+    };
+
+    const playSkillAttack = async (step: Extract<PlaybackStep, { type: "skill-attack" }>) => {
+        const first = step.steps[0];
+        if (first?.type !== "event" || first.entry.event.type !== "action_selected" || first.entry.event.action.type !== "use_damage_skill") return;
+        const sheet = getSkillEffect(first.entry.event.action.skillId);
+        if (!sheet) return;
+        const duration = sheet.frameCount / sheet.fps * 1000;
+        const hits = step.steps.filter(entry => entry.type === "hit");
+        const times = getSkillHitTimes(duration, hits.length, sheet.hitTimings, HIT_INTERVAL_MS);
+        const start = visualClockRef.current;
+        await playActionSelected(first.entry.event, first.entry.fighterId, first.entry.targetId, false, true);
+        let cleared = false;
+        const advanceTo = async (offset: number) => {
+            if (!cleared && offset >= duration) {
+                await wait(Math.max(0, start + duration - visualClockRef.current));
+                setPlayback(current => ({ ...current, skillEffect: undefined }));
+                cleared = true;
+            }
+            await wait(Math.max(0, start + offset - visualClockRef.current));
+        };
+        let hitIndex = 0;
+        for (const entry of step.steps.slice(1)) {
+            if (entry.type === "hit") {
+                await advanceTo(times[hitIndex++]);
+                await playAttackStep(entry, false);
+            } else if (entry.type === "event") {
+                await playEvent(entry.entry, entry.fast, true);
+            } else {
+                // Multi-status notices immediately follow their hit, on the same clock tick.
+                await playAttackStep(entry, false);
+            }
+        }
+        await advanceTo(Math.max(duration, (times[times.length - 1] ?? duration) + HIT_INTERVAL_MS));
     };
 
     const playEvent = async (
         entry: PlaybackEventEntry,
         fast = false,
+        immediate = false,
     ): Promise<void> => {
 
         const {
@@ -418,7 +456,7 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
                 break;
 
             case 'resource_changed':
-                await playResourceChanged(event, fighterId);
+                await playResourceChanged(event, fighterId, immediate);
                 break;
 
             case 'basic_attack_used':
@@ -1319,7 +1357,7 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
         }));
     };
 
-    const playResourceChanged = async (event: ResourceChangedEvent, fighterId: string) => {
+    const playResourceChanged = async (event: ResourceChangedEvent, fighterId: string, immediate = false) => {
         const animationId = getNextFloatingAnimationId();
 
         setFightersState(prev =>
@@ -1371,7 +1409,7 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
                 increased
             }
         }]);
-        await wait(HIT_INTERVAL_MS);
+        if (!immediate) await wait(HIT_INTERVAL_MS);
     };
 
     const playActionSelected = async (
@@ -1379,6 +1417,7 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
         fighterId: string,
         targetId: string,
         fast = false,
+        startOnly = false,
     ): Promise<void> => {
         const sheet = "skillId" in event.action
             ? getSkillEffect(event.action.skillId)
@@ -1406,6 +1445,7 @@ export const useFightPlayBack = ({ initialFighters, events, result }: UseFightPl
             skillEffect,
         }));
 
+        if (startOnly) return;
         if (fast) {
             await wait(HIT_INTERVAL_MS);
             return;

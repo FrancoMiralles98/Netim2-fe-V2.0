@@ -32,7 +32,6 @@ export const EnchantMaterialOffering = ({ material, owned, isPending, label, cha
             <div className="enchant-add-material__connector" data-channeling="connector" aria-hidden="true"><span>✧</span></div>
             <div className="enchant-add-material__action">
                 <button type="button" disabled={isPending || owned < 1 || !onAction} onClick={onAction} aria-busy={isPending} data-channeling="button" className="enchant-add-material__button">
-                    <span aria-hidden="true">✧</span>
                     <span className="enchant-add-material__button-label">
                         <span className={isPending ? "invisible" : undefined} aria-hidden={isPending}>{label}</span>
                         <span className={isPending ? undefined : "invisible"} aria-hidden={!isPending}>Canalizando…</span>

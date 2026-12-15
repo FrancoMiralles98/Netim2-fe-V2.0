@@ -3,7 +3,7 @@ import { Inventory } from "../inventory/Inventory";
 import { useEffect, useRef, useState } from "react";
 import { InventoryItemTooltip } from "../inventory/components/InventoryItemTooltip";
 import { InventoryItemVisual } from "../inventory/components/InventoryItemVisual";
-import { ArtifactCrystalPulse, OrfebreThreadConnections, StoneInsertionAnimation, StoneExtractionAnimation } from "../../shared/animations";
+import { ArtifactCrystalPulse, OrfebreThreadConnections, StoneInsertionAnimation, StoneExtractionAnimation, StoneSlotsRerollAnimation } from "../../shared/animations";
 import { ENERGY_THREAD_COLORS, getEnergyThreadEndpoints } from "../../shared/animations/orfebre-animations/energy-threads-renderer";
 import { useModal } from "../../shared/modal/hooks/useModal";
 import { getItemImagePath } from "../inventory/getItemImagePath";
@@ -16,6 +16,7 @@ import { useStoneExtraction } from "./hooks/useStoneExtraction";
 import { StoneExtractionModal } from "./components/StoneExtractionModal";
 import { SpeechBubble } from "../../shared/speech-bubble/SpeechBubble";
 import { getOrfebreComment, getOrfebreWelcomeComment } from "./orfebre-comments";
+import { useStoneSlotsReroll } from "./hooks/useStoneSlotsReroll";
 import "./orfebre.css";
 
 interface OrfebreProps {
@@ -25,6 +26,7 @@ interface OrfebreProps {
 export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
     const [stoneSlots, setStoneSlots] = useState<Record<number, string>>({});
+    const [settledSlotItem, setSettledSlotItem] = useState<string | null>(null);
     const [comment, setComment] = useState<{ id: number; characterId: string; text: string } | null>(() => ({ id: 0, characterId: sessionCharacter.id, text: getOrfebreWelcomeComment() }));
     const commentSequence = useRef(0);
     const sayComment = (event: Parameters<typeof getOrfebreComment>[0]) => {
@@ -39,8 +41,13 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
         setStoneSlots(current => reconcileStoneSlots(current, slot, response, sessionCharacter.inventario));
         sayComment(response.event.type);
     });
-    const character = attempt?.character ?? extraction.attempt?.character ?? sessionCharacter;
-    const isPending = isInserting || extraction.isPending;
+    const slotsReroll = useStoneSlotsReroll(sessionCharacter.id, response => {
+        setStoneSlots({});
+        setSettledSlotItem(response.item.id);
+        sayComment(response.event.type);
+    });
+    const character = attempt?.character ?? extraction.attempt?.character ?? slotsReroll.attempt?.character ?? sessionCharacter;
+    const isPending = isInserting || extraction.isPending || slotsReroll.isPending;
     const { showNotificationModal } = useModal();
     const { gameConfig } = useCharacterSession();
     const successChance = gameConfig?.orfebre.successChance;
@@ -91,14 +98,17 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
                     className="block h-auto w-full"
                 />
                 {comment?.characterId === sessionCharacter.id && (
-                    <div className="orfebre-comment" hidden={isPending || extraction.selection !== null}>
+                    <div className="orfebre-comment" hidden={isPending || extraction.selection !== null || slotsReroll.selection !== null}>
                         <SpeechBubble key={comment.id} durationMs={10_000}>{comment.text}</SpeechBubble>
                     </div>
                 )}
                 {selectedItem?.type === "equip" && sceneHeight > 0 && (
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-[60%]">
                         <OrfebreThreadConnections
-                            key={selectedItem.id}
+                            key={`${selectedItem.id}-${selectedItem.slot}`}
+                            animateEntrance={settledSlotItem !== selectedItem.id}
+                            paused={slotsReroll.attempt !== null}
+                            style={{ visibility: slotsReroll.attempt ? "hidden" : undefined, opacity: slotsReroll.attempt ? 0 : undefined }}
                             slots={selectedItem.slot}
                             hiddenSlots={attempt ? [attempt.slotIndex] : []}
                             states={getEnergyThreadEndpoints(selectedItem.slot).map((_, index) => getStoneThreadState(selectedItem, index, stagedStones[index]))}
@@ -151,6 +161,15 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
                             </>
                         )}
                         />
+                        {slotsReroll.attempt && <StoneSlotsRerollAnimation
+                            key={slotsReroll.attempt.id}
+                            origin={{ x: .375 * 1003, y: (.33 * sceneHeight + selectedItem.size.rows * 32 * scale / 2) / (.6 * sceneHeight) * 410 }}
+                            previousSlots={slotsReroll.attempt.previousSlots}
+                            maxSlots={slotsReroll.attempt.maxSlots}
+                            resultSlots={slotsReroll.attempt.resultSlots}
+                            onComplete={slotsReroll.finish}
+                            onUnavailable={slotsReroll.onUnavailable}
+                        />}
                         {extraction.attempt && (
                             <StoneExtractionAnimation
                                 key={extraction.attempt.id}
@@ -181,7 +200,7 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
                         <div className="relative isolate" style={{ width: selectedItem.size.cols * 32 * scale, height: selectedItem.size.rows * 32 * scale }}>
                             <span aria-hidden="true" className="pointer-events-none absolute -inset-3 -z-1 rounded-full bg-[radial-gradient(ellipse,#efb94e88_0%,#efb94e40_45%,transparent_75%)] blur-[5px]" />
                             <InventoryItemTooltip item={selectedItem} character={character}>
-                                <button type="button" aria-label="Retirar del orfebre" title="Retirar del orfebre" onClick={() => { setSelectedItemId(null); setStoneSlots({}); }} className="block h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-200">
+                                <button type="button" aria-label="Retirar del orfebre" title="Retirar del orfebre" onClick={() => { setSelectedItemId(null); setStoneSlots({}); setSettledSlotItem(null); }} className="block h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-200">
                                     <InventoryItemVisual item={selectedItem} />
                                 </button>
                             </InventoryItemTooltip>
@@ -189,18 +208,24 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
                     )}
                 </div>
                 {selectedItem && <ArtifactCrystalPulse />}
+                {selectedItem && <button type="button" className="orfebre-reroll" disabled={isPending} onClick={() => {
+                    setComment(null);
+                    slotsReroll.select(selectedItem.id);
+                }}>Cambiar ranuras</button>}
                 <div
                     role="region"
                     aria-label="Inventario del personaje"
                     className="absolute top-[61%] right-[3%] bottom-[3%] left-[3%] flex items-center justify-center font-sans"
                 >
-                    <Inventory items={character.inventario} character={character} onGoldsmith={item => { setSelectedItemId(item.id); setStoneSlots({}); }} onAddStone={addStone} hiddenItemIds={hiddenItemIds} isShopPending={isPending} />
+                    <Inventory items={character.inventario} character={character} onGoldsmith={item => { setSelectedItemId(item.id); setStoneSlots({}); setSettledSlotItem(null); }} onAddStone={addStone} hiddenItemIds={hiddenItemIds} isShopPending={isPending} />
                 </div>
             </div>
         </div>
         {attempt && <span role="status" className="sr-only">{attempt.result === "pending" ? "Añadiendo piedra. Esperando respuesta." : attempt.result === "success" ? "Piedra añadida correctamente." : "La piedra se rompió al intentar añadirla."}</span>}
         {extraction.attempt && <span role="status" className="sr-only">{extraction.attempt.result === "pending" ? "Extrayendo piedra. Esperando respuesta." : extraction.attempt.result === "success" ? "Piedra extraída correctamente." : "La piedra se rompió al intentar extraerla."}</span>}
         {extraction.selection && extraction.requiredItem && <StoneExtractionModal item={extraction.requiredItem} isCleaning={extraction.isCleaning} onCancel={extraction.cancel} onConfirm={() => void extraction.confirm()} />}
+        {slotsReroll.selection && slotsReroll.requiredItem && selectedItem?.type === "equip" && <StoneExtractionModal item={slotsReroll.requiredItem} actionLabel="Cambiar ranuras" maxSlots={selectedItem.maxSlots} onCancel={slotsReroll.cancel} onConfirm={() => void slotsReroll.confirm()} />}
+        {slotsReroll.attempt && <span role="status" className="sr-only">{slotsReroll.attempt.resultSlots === null ? "Cambiando ranuras. Esperando respuesta." : `Revelando ${slotsReroll.attempt.resultSlots} ranuras.`}</span>}
     </section>
     );
 };

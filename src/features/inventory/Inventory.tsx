@@ -31,6 +31,8 @@ interface InventoryProps {
     hiddenItemIds?: readonly string[];
     onSell?: (item: InventoryItem, quantity: number) => Promise<void>;
     quickSale?: boolean;
+    saleQuantities?: Readonly<Record<string,number>>;
+    onSelectSale?: (item: InventoryItem, quantity: number) => void;
     isShopPending?: boolean;
     items: InventoryItem[];
     character: Pick<CharacterSession, "id" | "lv" | "raza" | "buffos" | "stats" | "inventario">;
@@ -69,7 +71,7 @@ const getItemAtSlot = (items: InventoryItem[], slot: HoveredSlot) => items.find(
     && slot.col < item.position.col + item.size.cols,
 );
 
-export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, hiddenItemIds = [], quickSale = false, isShopPending = false }: InventoryProps) => {
+export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, hiddenItemIds = [], quickSale = false, saleQuantities = {}, onSelectSale, isShopPending = false }: InventoryProps) => {
     const { moveItem, splitItem, mergeItems, discardItem, isPending: isInventoryPending } = useInventoryActions(character);
     const modal = useModal();
     const { equipItem, isPending: isEquipPending } = useEquipmentActions(character);
@@ -79,7 +81,7 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEn
     const { gameConfig } = useCharacterSession();
     const isPending = isInventoryPending || isEquipPending || isPotionPending || isBuffPending || isChestPending || isShopPending;
     const [activeMenuItemId, setActiveMenuItemId] = useState<string | null>(null);
-    const [quantitySelection, setQuantitySelection] = useState<{ itemId: string; action: "use" | "split" | "openBulk" | "sell" } | null>(null);
+    const [quantitySelection, setQuantitySelection] = useState<{ itemId: string; action: "use" | "split" | "openBulk" | "sell" | "selectSale" } | null>(null);
     const [movingItemId, setMovingItemId] = useState<string | null>(null);
     const [mergingItemId, setMergingItemId] = useState<string | null>(null);
     const [hoveredSlot, setHoveredSlot] = useState<HoveredSlot | null>(null);
@@ -156,10 +158,21 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEn
                     key={item.id}
                     item={item}
                     character={character}
-                    menuOpen={activeMenuItemId === item.id}
+                    menuOpen={!quickSale && activeMenuItemId === item.id}
+                    selectionMode={quickSale}
+                    saleQuantity={quickSale ? saleQuantities[item.id] ?? 0 : 0}
                     suppressTooltip={isPending || activeMenuItemId !== null || quantitySelection !== null || movingItem !== undefined || mergingItem !== undefined}
                     onToggleMenu={() => {
                         if (isPending || movingItem || mergingItem) return;
+                        if (quickSale && onSelectSale) {
+                            setActiveMenuItemId(null);
+                            setQuantitySelection(null);
+                            if (saleQuantities[item.id]) onSelectSale(item,0);
+                            else if (item.type === "utility" && item.maxCantidad > 1 && item.cantidad > 1) {
+                                if (quantitySelection?.itemId !== item.id || quantitySelection.action !== "selectSale") setQuantitySelection({itemId:item.id,action:"selectSale"});
+                            } else onSelectSale(item,1);
+                            return;
+                        }
                         setQuantitySelection(null);
                         setActiveMenuItemId((current) => current === item.id ? null : item.id);
                     }}
@@ -262,9 +275,7 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEn
                     onSell={onSell ? () => {
                         if (isPending) return;
                         setActiveMenuItemId(null);
-                        if (quickSale) {
-                            void onSell(item, item.type === "utility" ? item.cantidad : 1);
-                        } else if (item.type === "utility" && item.maxCantidad > 1) {
+                        if (item.type === "utility" && item.maxCantidad > 1) {
                             setQuantitySelection({ itemId: item.id, action: "sell" });
                         } else {
                             modal.showActionModal({
@@ -287,11 +298,17 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEn
                     }}
                     splitDisabled={item.type === "utility" && item.cantidad <= 1}
                     openBulkDisabled={item.type === "utility" && item.cantidad < 2}
-                    quantityOpen={quantitySelection?.itemId === item.id}
+                    quantityOpen={quantitySelection?.itemId === item.id && (quickSale ? quantitySelection.action === "selectSale" : quantitySelection.action !== "selectSale")}
                     quantityAction={quantitySelection?.itemId === item.id ? quantitySelection.action : undefined}
                     onCloseQuantity={() => setQuantitySelection(null)}
                     onConfirmQuantity={(quantity) => {
                         if (isPending || item.type !== "utility" || !Number.isSafeInteger(quantity)) return;
+                        if (quantitySelection?.action === "selectSale") {
+                            if (!quickSale || !onSelectSale || quantity < 1 || quantity > item.cantidad) return;
+                            setQuantitySelection(null);
+                            onSelectSale(item,quantity);
+                            return;
+                        }
                         if (quantitySelection?.action === "sell") {
                             if (!onSell || quantity < 1 || quantity > item.cantidad) return;
                             setQuantitySelection(null);
@@ -385,7 +402,7 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEn
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
                     <ItemSpecialImage
                         item={movingItem}
-                        src={getItemImagePath(movingItem.idItem) ?? movingItem.img}
+                        src={getItemImagePath(movingItem.idItem) ?? ""}
                         alt=""
                         className="object-contain opacity-50 blur-[1px]"
                         style={{

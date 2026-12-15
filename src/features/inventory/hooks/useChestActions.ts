@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { AllChest, CharacterSession, ChestGrantedReward, ChestType, GetItemsResponse, IdItemList, InventoryItem, ItemDetailsQuery, OpenChestResponse, PickChest, UpgradeLv } from "netim2-shared";
+import type { AllChest, CharacterSession, ChestGrantedReward, ChestType, GetItemsResponse, IdItemList, InventoryItem, OpenChestResponse, PickChest } from "netim2-shared";
 import { useCharacterSession } from "../../characterSession/hooks/useCharacterSession";
 import { useModal } from "../../../shared/modal/hooks/useModal";
 import { findFreeInventoryPosition } from "../inventory-placement";
@@ -18,9 +18,6 @@ export interface PickChestSelection {
     chest: InventoryItem & PickChest;
     items: GetItemsResponse;
 }
-
-const isUpgradeLv = (value: number): value is UpgradeLv =>
-    Number.isInteger(value) && value >= 0 && value <= 11;
 
 export const useChestActions = (character: Pick<CharacterSession, "id" | "inventario">) => {
     const { applyChestResponse, runCharacterMutation } = useCharacterSession();
@@ -124,27 +121,10 @@ export const useChestActions = (character: Pick<CharacterSession, "id" | "invent
         setIsPending(true);
         modal.showLoadingModal("Abriendo cofre...");
         try {
-            const baseItems = await getItemsRequest({ items: itemIds.map(idItem => ({ idItem })) });
-            const previewQueries: ItemDetailsQuery[] = baseItems.map(item => {
-                const reward = itemRewards.find(entry => entry.idItem === item.idItem);
-                const upgrade = reward?.rewardOptions?.upgradeChances;
-                const quantity = reward?.rewardOptions?.cantidadChances;
-                const fixedUpgrade = upgrade?.min === upgrade?.max ? upgrade?.min : undefined;
-                const fixedQuantity = quantity?.min === quantity?.max ? quantity?.min : undefined;
-
-                return {
-                    idItem: item.idItem,
-                    ...(fixedUpgrade !== undefined && isUpgradeLv(fixedUpgrade)
-                        && "upgradeMax" in item && fixedUpgrade <= item.upgradeMax
-                        ? { upgradeLv: fixedUpgrade } : {}),
-                    ...(fixedQuantity !== undefined && item.type === "utility" && item.acc
-                        && !(item.type_utility === "poción" && item.potionType === "reserve")
-                        && fixedQuantity > 0 && fixedQuantity <= item.maxCantidad
-                        ? { quantity: fixedQuantity } : {}),
-                };
-            });
-            const hasPreviewOptions = previewQueries.some(query => query.upgradeLv !== undefined || query.quantity !== undefined);
-            const items = hasPreviewOptions ? await getItemsRequest({ items: previewQueries }) : baseItems;
+            const items = await getItemsRequest({ items: itemIds.map(idItem => ({
+                idItem,
+                rewardOptions: itemRewards.find(reward => reward.idItem === idItem)?.rewardOptions,
+            })) });
             if (mounted.current) setPickSelection({ chest, items });
         } catch (error) {
             modal.showErrorModal(error);

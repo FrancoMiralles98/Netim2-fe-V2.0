@@ -19,7 +19,7 @@ export const hasSpaceForPickedChestRewards = (
         const item = items.find(candidate => candidate.idItem === reward.idItem);
         if (!item) return false;
 
-        const maxQuantity = reward.rewardOptions?.cantidadChances?.max ?? 1;
+        const maxQuantity = item.type === "utility" ? item.cantidad : 1;
         const stackable = item.type === "utility" && item.acc
             && !(item.type_utility === "poción" && item.potionType === "reserve");
         const requiredSlots = stackable && item.type === "utility"

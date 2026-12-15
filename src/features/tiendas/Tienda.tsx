@@ -9,18 +9,27 @@ import { ShopPurchasePanel } from "./components/ShopPurchasePanel";
 import type { ShopItemOffer } from "netim2-shared";
 import { useShopPurchase } from "./hooks/useShopPurchase";
 import { useShopSale } from "./hooks/useShopSale";
+import { getQuickSaleSelection, updateQuickSaleQuantity } from "./quick-sale-selection";
 
 interface TiendaProps {
     character: CharacterSession;
     tipo: NpcShopId;
 }
 
-export const Tienda = ({ character, tipo }: TiendaProps) => {
+const TiendaPanel = ({ character, tipo }: TiendaProps) => {
     const { items, isLoading, error, retry } = useShopItems(tipo);
     const [selectedOffer, setSelectedOffer] = useState<ShopItemOffer | null>(null);
     const { buy, isPending: isBuying } = useShopPurchase(tipo);
-    const { sell, isPending: isSelling } = useShopSale(tipo);
+    const { sell, sellMany, isPending: isSelling } = useShopSale(tipo);
     const [quickSale, setQuickSale] = useState(false);
+    const [saleQuantities, setSaleQuantities] = useState<Record<string,number>>({});
+    const sale = getQuickSaleSelection(character.inventario, saleQuantities);
+    const sellSelection = async () => {
+        if (!quickSale || isSelling || isBuying) return;
+        const response = await sellMany(sale.entries);
+        if (!response) return;
+        setSaleQuantities(current => Object.fromEntries(Object.entries(current).filter(([id]) => !response.some(entry => entry.itemId === id))));
+    };
 
     return (
     <section
@@ -47,7 +56,7 @@ export const Tienda = ({ character, tipo }: TiendaProps) => {
                     alt={`Comerciante de ${tiendas[tipo].nombre}`}
                     className="absolute top-[9%] left-[1.5%] h-[48%] w-[29%] object-contain"
                 />
-                <VentaRapida activada={quickSale} onChange={setQuickSale} />
+                <VentaRapida activada={quickSale} isPending={isSelling || isBuying} selectedCount={sale.entries.length} total={sale.total} onSell={() => { void sellSelection(); }} onChange={active => { setQuickSale(active); setSaleQuantities({}); }} />
                 <ShopCatalog key={tipo} shopId={tipo} offers={items} character={character}
                     isLoading={isLoading} error={error} onRetry={retry} onSelect={setSelectedOffer} />
                 {selectedOffer && <ShopPurchasePanel key={`${selectedOffer.idItem}:${selectedOffer.upgradeLv ?? 0}`} offer={selectedOffer} isPending={isBuying} onBuy={quantity => buy(selectedOffer, quantity)} />}
@@ -56,10 +65,15 @@ export const Tienda = ({ character, tipo }: TiendaProps) => {
                     aria-label="Inventario del personaje"
                     className="absolute top-[65%] left-[11%] flex h-[32%] w-[81%] items-center justify-center font-sans"
                 >
-                    <Inventory items={character.inventario} character={character} onSell={sell} quickSale={quickSale} isShopPending={isSelling || isBuying} />
+                    <Inventory items={character.inventario} character={character} onSell={sell} quickSale={quickSale} saleQuantities={sale.quantities} onSelectSale={(item,quantity) => {
+                        if (isSelling || isBuying) return;
+                        setSaleQuantities(current => updateQuickSaleQuantity(current,item.id,quantity));
+                    }} isShopPending={isSelling || isBuying} />
                 </div>
             </div>
         </div>
     </section>
     );
 };
+
+export const Tienda = (props: TiendaProps) => <TiendaPanel key={`${props.character.id}:${props.tipo}`} {...props} />;

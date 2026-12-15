@@ -18,8 +18,12 @@
 }
 
 .enchant-equipment__body { display: flex; flex: 1; gap: 12px; min-height: 0; padding-top: 7px; }
-.enchant-equipment__nav { display: flex; flex-direction: column; gap: 4px; width: 76px; flex-shrink: 0; }
-.enchant-equipment__nav > * { padding: 7px; text-align: left; border: 1px solid transparent; }
+.enchant-equipment__nav { display: flex; flex-direction: column; gap: 4px; width: 120px; flex-shrink: 0; }
+.enchant-equipment__nav > button { padding: 7px; text-align: left; border: 1px solid transparent; }
+.enchant-equipment__nav-divider { margin: 5px 0; padding: 0; border: 0; border-top: 1px solid #8e683b88; }
+.enchant-rarity { justify-content: center; gap: 16px; padding: 8px 12px; }
+.enchant-rarity h3 { text-align: center; font-family: Georgia, serif; font-size: 16px; color: #ffe1a3; }
+.enchant-rarity__note { font-size: 10px; text-align: center; color: #a99a7d; }
 .enchant-equipment__nav button:disabled { opacity: .8; cursor: default; }
 .enchant-equipment__nav button:not(:disabled) { cursor: pointer; }
 .enchant-equipment__nav button:not(:disabled):hover { background: #a1804820; }
@@ -73,10 +77,20 @@
 .enchant-equipment__tabs button:focus-visible { outline: 1px solid #e9cf99; outline-offset: -1px; }
 .enchant-equipment__tabs span { color: #cfb98b; font-size: 10px; }
 .enchant-equipment__row { position: relative; box-sizing: border-box; display: flex; justify-content: center; align-items: center; text-align: center; height: 24px; min-height: 24px; padding: 3px 0; border-bottom: 1px solid #8e683b44; font-size: 12px; }
+.enchant-equipment__row:hover, .enchant-equipment__row:focus-within { z-index: 10; }
 .enchant-equipment__row > .encantador-bonus-reveal { position: absolute; inset: 3px 0 4px; }
 .enchant-equipment__row > .encantador-bonus-reveal > .encantador-bonus-reveal__content { height: 100%; min-height: 0; }
-.enchant-equipment__tier { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); font-size: 11px; }
+.enchant-equipment__tier { position: absolute; z-index: 2; left: 4px; top: 50%; transform: translateY(-50%); font-size: 11px; }
 .enchant-equipment__empty { padding: 5px 0; color: #a99a7d; text-align: center; }
+.enchant-lock__tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.enchant-lock__bonus { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 52px; cursor: pointer; }
+.enchant-lock__bonus[aria-pressed="true"] { background: #a1804830; outline: 1px solid #a07a41; outline-offset: -1px; }
+.enchant-lock__bonus:not(:disabled):hover { background: #a1804820; }
+.enchant-lock__bonus:focus-visible { outline: 1px solid #ffe1a3; outline-offset: -1px; }
+.enchant-lock__bonus:disabled { cursor: default; opacity: .65; }
+.enchant-lock__hint { margin-top: 6px; font-size: 10px; text-align: center; color: #bbaa87; }
+.enchant-lock__hint--limit { color: #fca5a5; }
+.enchant-lock.enchant-equipment__bonuses--offering > .enchant-add-material { margin-top: 14px; }
 .enchant-add-material { position: relative; flex-shrink: 0; margin-top: 8px; padding: 6px 12px; border-top: 1px solid #92713b; border-bottom: 1px solid #765b3288; background: linear-gradient(100deg, #a1804812, #17160e33); }
 .enchant-add-material::before, .enchant-add-material::after { content: ""; position: absolute; top: -2px; width: 4px; height: 4px; background: #bc9247; transform: rotate(45deg); }
 .enchant-add-material::before { left: 0; }
@@ -91,8 +105,7 @@
 .enchant-add-material__connector::after { transform: rotate(180deg); }
 .enchant-add-material__connector span { font-size: 21px; }
 .enchant-add-material__action { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
-.enchant-add-material__button { display: flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid #8f7548; border-radius: 2px; background: linear-gradient(#514a38, #302c20); color: #ddbe80; font-family: Georgia, serif; font-size: 14px; text-shadow: 0 1px 2px #000; box-shadow: inset 0 1px 0 #e9cf9920; cursor: default; }
-.enchant-add-material__button > span:first-child { font-size: 21px; line-height: 1; color: #b7a378; }
+.enchant-add-material__button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 160px; height: 37px; flex-shrink: 0; padding: 7px 10px; border: 1px solid #8f7548; border-radius: 2px; background: linear-gradient(#514a38, #302c20); color: #ddbe80; font-family: Georgia, serif; font-size: 14px; text-shadow: 0 1px 2px #000; box-shadow: inset 0 1px 0 #e9cf9920; cursor: default; }
 .enchant-add-material__button-label { display: grid; }
 .enchant-add-material__button-label > span { grid-area: 1 / 1; white-space: nowrap; }
 .enchant-add-material__button:not(:disabled) { cursor: pointer; }

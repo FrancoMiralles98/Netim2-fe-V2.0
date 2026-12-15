@@ -30,7 +30,7 @@ export const ForgeUpgradeAnimation = ({ animation, onComplete, onEndingStart, on
     return (
         <div className="forge-current-item forge-upgrade-animation" role="status" aria-label="Mejora de ítem en curso">
             <Effect
-                src={getItemImagePath(item.idItem) ?? item.img}
+                src={getItemImagePath(item.idItem) ?? ""}
                 alt={item.name}
                 width={item.size.cols * 32 * scale}
                 height={item.size.rows * 32 * scale}

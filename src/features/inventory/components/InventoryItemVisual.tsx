@@ -15,7 +15,7 @@ export const InventoryItemVisual = ({ item, showIndicators = true }: { item: Ite
     return (
         <div className="relative isolate h-full w-full">
             {item.corrupt === true && <ItemCorruptionSmoke />}
-            <ItemSpecialImage item={item} src={getItemImagePath(item.idItem) ?? item.img} alt={item.name} className="relative z-1 h-full w-full object-contain" />
+            <ItemSpecialImage item={item} src={getItemImagePath(item.idItem) ?? ""} alt={item.name} className="relative z-1 h-full w-full object-contain" />
             {item.type === "equip" && item.upgradeLv === 9 && <ItemUpgradeSparkles />}
             {item.type === "equip" && item.upgradeLv === 8 && <ItemStaticSparkles />}
             {item.type === "equip" && item.upgradeLv === 7 && <ItemStaticSparkles variant="bronze" />}

@@ -1,7 +1,11 @@
 export { ItemUpgradeSparkles } from "./item-upgrade-sparkles/ItemUpgradeSparkles";
 export { EncantadorItemLevitation } from "./encantador-animations/EncantadorItemLevitation";
 export { EncantadorChanneling } from "./encantador-animations/EncantadorChanneling";
+export { EncantadorItemLevelRoll } from "./encantador-animations/item-level-roll/EncantadorItemLevelRoll";
+export type { EncantadorItemLevelRollProps } from "./encantador-animations/item-level-roll/EncantadorItemLevelRoll";
 export { EncantadorBonusReveal } from "./encantador-animations/EncantadorBonusReveal";
+export { EncantadorBonusLock } from "./encantador-animations/bonus-lock/EncantadorBonusLock";
+export { EncantadorRarityProgress } from "./encantador-animations/rarity-progress/EncantadorRarityProgress";
 export type { EncantadorBonusRevealProps } from "./encantador-animations/EncantadorBonusReveal";
 export type { EncantadorChannelingProps } from "./encantador-animations/EncantadorChanneling";
 export { EncantadorItemAura } from "./encantador-animations/EncantadorItemAura";
@@ -15,6 +19,8 @@ export { OrfebreThreadConnections } from "./orfebre-animations/OrfebreThreadConn
 export { StoneInsertionAnimation } from "./orfebre-animations/StoneInsertionAnimation";
 export type { StoneInsertionAnimationProps } from "./orfebre-animations/StoneInsertionAnimation";
 export { StoneExtractionAnimation } from "./orfebre-animations/StoneExtractionAnimation";
+export { StoneSlotsRerollAnimation } from "./orfebre-animations/stone-slots-reroll/StoneSlotsRerollAnimation";
+export type { StoneSlotsRerollAnimationProps } from "./orfebre-animations/stone-slots-reroll/StoneSlotsRerollAnimation";
 export type { StoneExtractionAnimationProps } from "./orfebre-animations/StoneExtractionAnimation";
 export type { OrfebreEnergyThreadsProps } from "./orfebre-animations/OrfebreEnergyThreads";
 export { ItemLowLevelUpgradeSuccessEffect } from "./herrero-upgrade-animations/item-low-level-upgrade-success/ItemLowLevelUpgradeSuccessEffect";

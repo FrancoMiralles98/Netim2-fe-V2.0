@@ -1,40 +1,48 @@
 import { useEffect, useRef, useState } from "react";
-import type { InventoryItem, NpcShopId } from "netim2-shared";
+import type { InventoryItem, NpcShopId, SellShopItemRequest } from "netim2-shared";
 import { useCharacterSession } from "../../characterSession/hooks/useCharacterSession";
 import { useModal } from "../../../shared/modal/hooks/useModal";
 import { sellShopItemRequest } from "../api/shop.services";
+import { isValidShopSale } from "../quick-sale-selection";
 
 export const useShopSale = (shopId: NpcShopId) => {
     const { character, applyShopSaleResponse, runCharacterMutation } = useCharacterSession();
-    const { showLoadingModal, closeLoadingModal, showErrorModal } = useModal();
+    const { showLoadingModal, closeLoadingModal, showErrorModal, showNotificationModal } = useModal();
     const [isPending, setIsPending] = useState(false);
     const pending = useRef(false);
+    const mounted = useRef(true);
     const latestCharacter = useRef(character);
     useEffect(() => { latestCharacter.current = character; }, [character]);
+    useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
-    const sell = async (item: InventoryItem, quantity: number) => {
-        if (!character || pending.current || !Number.isSafeInteger(quantity) || quantity < 1) return;
+    const sellMany = async (entries: SellShopItemRequest) => {
+        if (!character || pending.current || !isValidShopSale(character.inventario, entries)) return;
+        const selection = entries.map(entry => ({ ...entry }));
         const characterId = character.id;
         pending.current = true;
         setIsPending(true);
-        showLoadingModal("Vendiendo ítem…");
+        showLoadingModal(selection.length > 1 ? "Vendiendo ítems…" : "Vendiendo ítem…");
         try {
-            await runCharacterMutation(characterId, async () => {
+            return await runCharacterMutation(characterId, async () => {
                 const current = latestCharacter.current;
-                if (!current || current.id !== characterId) return;
-                const inventoryItem = current.inventario.find(entry => entry.id === item.id);
-                if (!inventoryItem || quantity > (inventoryItem.type === "utility" ? inventoryItem.cantidad : 1)) return;
-                const response = await sellShopItemRequest(shopId, characterId, { itemId: item.id, quantity });
+                if (!mounted.current || !current || current.id !== characterId) return;
+                if (!isValidShopSale(current.inventario, selection)) {
+                    showNotificationModal({ title: "El inventario cambió. Revisá los ítems y las cantidades seleccionadas para vender." });
+                    return;
+                }
+                const response = await sellShopItemRequest(shopId, characterId, selection);
                 applyShopSaleResponse(characterId, response);
+                return response;
             });
         } catch (error) {
-            showErrorModal(error);
+            if (mounted.current) showErrorModal(error);
         } finally {
             pending.current = false;
-            setIsPending(false);
+            if (mounted.current) setIsPending(false);
             closeLoadingModal();
         }
     };
 
-    return { sell, isPending };
+    const sell = async (item: InventoryItem, quantity: number): Promise<void> => { await sellMany([{ itemId: item.id, quantity }]); };
+    return { sell, sellMany, isPending };
 };

@@ -1,8 +1,42 @@
 import type { EnchantItemRequest, EnchantItemResponse, GetEnchantBonusesRequest, GetEnchantBonusesResponse } from "netim2-shared";
+import type { ChangeRandomImplicitRequest, ChangeRandomImplicitResponse } from "netim2-shared";
+import type { RerollItemLvRequest, RerollItemLvResponse } from "netim2-shared";
+import type { LockBonusRequest, LockBonusResponse, UnlockBonusRequest, UnlockBonusResponse } from "netim2-shared";
 import type { EnchantAdditionOperation } from "../utils/enchant-addition";
 import type { EnchantChangeOperation } from "../utils/enchant-change";
 import { http } from "../../../api/http";
 import type { ApiResponse } from "../../../api/types/api-response.type";
+
+export const lockEnchantBonusRequest = async (characterId: string, body: LockBonusRequest): Promise<LockBonusResponse> => {
+    const response = await http.post<ApiResponse<LockBonusResponse>>(
+        `npc/encantador/characters/${encodeURIComponent(characterId)}/explicit/lock`, body,
+    );
+    return response.data.data;
+};
+
+export const unlockEnchantBonusRequest = async (characterId: string, body: UnlockBonusRequest): Promise<UnlockBonusResponse> => {
+    const response = await http.post<ApiResponse<UnlockBonusResponse>>(
+        `npc/encantador/characters/${encodeURIComponent(characterId)}/explicit/unlock`, body,
+    );
+    return response.data.data;
+};
+
+export const rerollItemLvRequest = async (characterId: string, body: RerollItemLvRequest): Promise<RerollItemLvResponse> => {
+    const response = await http.post<ApiResponse<RerollItemLvResponse>>(
+        `npc/encantador/characters/${encodeURIComponent(characterId)}/itemlv/reroll`, body,
+    );
+    return response.data.data;
+};
+
+export const changeRandomImplicitRequest = async (
+    characterId: string,
+    body: ChangeRandomImplicitRequest,
+): Promise<ChangeRandomImplicitResponse> => {
+    const response = await http.post<ApiResponse<ChangeRandomImplicitResponse>>(
+        `npc/encantador/characters/${encodeURIComponent(characterId)}/random-implicit/change`, body,
+    );
+    return response.data.data;
+};
 
 export const getEnchantBonusesRequest = async (
     params: GetEnchantBonusesRequest,

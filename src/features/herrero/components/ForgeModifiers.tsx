@@ -24,7 +24,7 @@ export const ForgeModifiers = ({ modifiers, character, item, selectedModifierId,
                     && (!modifier.config.allowedTargetUpgradeLvs || modifier.config.allowedTargetUpgradeLvs.some(level => level === item.upgradeLv + 1));
                 const selected = owned !== undefined && owned.id === selectedModifierId;
                 return (
-                    <div key={modifier.item.idItem} className="forge-modifiers__slot" data-selected={selected}>
+                    <div key={modifier.item.idItem} className="forge-modifiers__slot" data-selected={selected} data-available={!!owned && !isPending && (!item || compatible)}>
                         <InventoryItemTooltip item={modifier.item} character={character} showPrice={false} showStock={false} extraDetails={
                             <div className="mt-2 max-w-[220px] border-t border-[#826342] pt-2 text-xs text-amber-100">
                                 {modifier.config.successChanceBonus !== undefined && <p>Bonificación de probabilidad de éxito: +{modifier.config.successChanceBonus}%.</p>}
@@ -42,7 +42,7 @@ export const ForgeModifiers = ({ modifiers, character, item, selectedModifierId,
                             </div>
                         }>
                             <button type="button" aria-label={`Usar ${modifier.item.name}`} aria-pressed={selected} disabled={isPending || !owned || !compatible} onClick={() => onSelect(selected ? undefined : owned?.id)}>
-                                <InventoryItemVisual item={modifier.item} showIndicators={false} />
+                                <span className="forge-modifiers__item"><InventoryItemVisual item={modifier.item} showIndicators={false} /></span>
                             </button>
                         </InventoryItemTooltip>
                         {selected && <span className="forge-modifiers__check" aria-hidden="true">✓</span>}

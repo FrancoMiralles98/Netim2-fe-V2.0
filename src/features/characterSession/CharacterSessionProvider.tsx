@@ -30,10 +30,16 @@ import type { ClaimMissionResponse, SelectCharacterSpecialityResponse } from "ne
 import { applySpecialitySelectionToCharacter } from "./utils/apply-speciality-selection-response";
 import type { EnchantItemResponse } from "netim2-shared";
 import { applyEnchantResponseToCharacter } from "./utils/apply-enchant-response";
+import type { RerollStoneSlotsResponse } from "netim2-shared";
+import { applyStoneSlotsResponseToCharacter } from "./utils/apply-stone-slots-response";
+import { applyShopSaleResponseToCharacter } from "./utils/apply-shop-sale-response";
 
 export const CharacterSessionProvider = ({ children }: { children: ReactNode }) => {
 
     const [character, setCharacter] = useState<CharacterSession | null>(null)
+    const applyStoneSlotsResponse = useCallback((characterId: string, response: RerollStoneSlotsResponse) => {
+        setCharacter(current => current?.id === characterId ? applyStoneSlotsResponseToCharacter(current, response) : current);
+    }, []);
     const applyEnchantResponse = useCallback((characterId: string, response: EnchantItemResponse) => {
         setCharacter(current => current?.id === characterId ? applyEnchantResponseToCharacter(current, response) : current);
     }, []);
@@ -50,10 +56,7 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
         setCharacter(current => current?.id === characterId ? applyForgeResponseToCharacter(current, response) : current);
     }, []);
     const applyShopSaleResponse = useCallback((characterId: string, response: SellShopItemResponse) => {
-        setCharacter(current => current?.id === characterId ? {
-            ...applyMergeInventoryResponseToCharacter(current, response),
-            yang: response.yang,
-        } : current);
+        setCharacter(current => current?.id === characterId ? applyShopSaleResponseToCharacter(current, response) : current);
     }, []);
     const applyShopPurchaseResponse = useCallback((characterId: string, response: BuyShopItemResponse) => {
         setCharacter(current => current?.id === characterId ? {
@@ -375,6 +378,7 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
             applyStoneInsertionResponse,
             applyStoneExtractionResponse,
             applyStoneCleaningResponse,
+            applyStoneSlotsResponse,
             applyEnchantResponse,
             historyRewardClaims,
             runCharacterMutation,

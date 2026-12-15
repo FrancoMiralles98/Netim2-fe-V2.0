@@ -19,6 +19,24 @@
 .forge-modifiers__items { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
 .forge-modifiers__slot { position: relative; width: 36px; height: 36px; padding: 2px; border: 1px solid #a98550; background: radial-gradient(ellipse at center, #302319, #0c0b09); border-radius: 5px; box-shadow: inset 0 0 0 1px #1d140b; }
 .forge-modifiers__slot[data-selected="true"] { border-color: #ffe0a0; box-shadow: 0 0 9px #ffc256aa, inset 0 0 5px #e9aa524d; }
+.forge-modifiers__item { display: block; width: 100%; height: 100%; }
+.forge-modifiers__slot[data-available="true"]::after {
+    content: ""; position: absolute; inset: -1px; border: 1px solid #ffe0a0; border-radius: inherit;
+    box-shadow: 0 0 7px #efb94e88, inset 0 0 4px #e9aa5233; pointer-events: none;
+    animation: forge-modifier-border-pulse 2.4s ease-in-out infinite;
+}
+.forge-modifiers__slot[data-available="true"] .forge-modifiers__item { animation: forge-modifier-item-pulse 2.4s ease-in-out infinite; }
+.forge-modifiers__slot[data-selected="true"][data-available="true"]::after { animation: none; opacity: .85; }
+.forge-modifiers__slot[data-selected="true"] .forge-modifiers__item { animation: none; filter: brightness(1.25) drop-shadow(0 0 3px #e9bb5c66); }
+@keyframes forge-modifier-border-pulse { 0%, 100% { opacity: .2; } 50% { opacity: .85; } }
+@keyframes forge-modifier-item-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.25) drop-shadow(0 0 3px #e9bb5c66); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .forge-modifiers__slot[data-available="true"]::after { animation: none; opacity: .45; }
+    .forge-modifiers__slot[data-available="true"] .forge-modifiers__item { animation: none; }
+}
 .forge-modifiers__slot button { display: block; width: 100%; height: 100%; cursor: pointer; }
 .forge-modifiers__slot button:disabled { cursor: default; filter: saturate(.6) brightness(.65); }
 .forge-modifiers__slot button:focus-visible { outline: 1px solid #ffe0a0; }

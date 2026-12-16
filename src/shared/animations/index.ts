@@ -1,4 +1,6 @@
 export { ItemUpgradeSparkles } from "./item-upgrade-sparkles/ItemUpgradeSparkles";
+export { MissionPamphletGlint } from "./missions/mission-notice/MissionPamphletGlint";
+export { TutorialMissionPulse } from "./missions/mission-notice/TutorialMissionPulse";
 export { EncantadorItemLevitation } from "./encantador-animations/EncantadorItemLevitation";
 export { EncantadorChanneling } from "./encantador-animations/EncantadorChanneling";
 export { EncantadorItemLevelRoll } from "./encantador-animations/item-level-roll/EncantadorItemLevelRoll";

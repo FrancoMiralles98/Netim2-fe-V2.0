@@ -33,10 +33,16 @@ import { applyEnchantResponseToCharacter } from "./utils/apply-enchant-response"
 import type { RerollStoneSlotsResponse } from "netim2-shared";
 import { applyStoneSlotsResponseToCharacter } from "./utils/apply-stone-slots-response";
 import { applyShopSaleResponseToCharacter } from "./utils/apply-shop-sale-response";
+import type { AcceptMissionResponse, MissionListResponse } from "netim2-shared";
+import { applyMissionAcceptToCharacter, applyMissionListToCharacter } from "./utils/apply-mission-response";
+import { applyOnboardingToCharacter } from "./utils/apply-onboarding-response";
 
 export const CharacterSessionProvider = ({ children }: { children: ReactNode }) => {
 
     const [character, setCharacter] = useState<CharacterSession | null>(null)
+    const applyOnboardingResponse = useCallback((characterId: string, response: Pick<CharacterSession, "beginning">) => {
+        setCharacter(current => applyOnboardingToCharacter(current, characterId, response));
+    }, []);
     const applyStoneSlotsResponse = useCallback((characterId: string, response: RerollStoneSlotsResponse) => {
         setCharacter(current => current?.id === characterId ? applyStoneSlotsResponseToCharacter(current, response) : current);
     }, []);
@@ -114,6 +120,23 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
         });
     }, []);
     const [gameConfig, setGameConfig] = useState<GameConfigResponse | null>(null)
+    const activeCharacterId = useRef<string | undefined>(undefined);
+    useEffect(() => { activeCharacterId.current = character?.id; }, [character?.id]);
+    const applyMissionAcceptResponse = useCallback((characterId: string, response: AcceptMissionResponse) => {
+        setCharacter(current => current?.id === characterId ? applyMissionAcceptToCharacter(current, response) : current);
+        if (activeCharacterId.current === characterId) {
+            setGameConfig(current => current ? { ...current, missions: current.missions.filter(mission => mission.id !== response.mission.id) } : current);
+        }
+    }, []);
+    const applyMissionListResponse = useCallback((characterId: string, response: MissionListResponse) => {
+        setCharacter(current => current?.id === characterId ? applyMissionListToCharacter(current, response) : current);
+        if (activeCharacterId.current === characterId) {
+            setGameConfig(current => current ? {
+                ...current,
+                missions: response.available.map(({ id, owner, category }) => ({ id, owner, category })),
+            } : current);
+        }
+    }, []);
     const navigate = useNavigate()
     const [sessionEndReason, setSessionEndReason] = useState<SessionEndReason>(null);
     const loading = useRef(false)
@@ -306,7 +329,7 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
             modal.showLoadingModal('Cargando mundo...')
             const [data, config] = await Promise.all([
                 getCharacterSessionRequest(characterSummary.id),
-                getGameConfigRequest(characterSummary.raza, characterSummary.especialidad),
+                getGameConfigRequest(characterSummary.id),
             ])
             setGameConfig(config)
             setCharacter(data)
@@ -370,6 +393,9 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
             applyBuffResponse,
             applyChestResponse,
             applyMissionClaimResponse,
+            applyMissionAcceptResponse,
+            applyOnboardingResponse,
+            applyMissionListResponse,
             applyFightResultResponse,
             applyHistoryRewardsClaimResponse,
             applyShopPurchaseResponse,

@@ -11,9 +11,13 @@ import type { ClaimMissionResponse, SelectCharacterSpecialityResponse } from "ne
 import type { CharacterFightResultResponse } from "netim2-shared";
 import type { ClaimCharacterHistoryRewardsResponse, ClaimHistoryRewardsResponse } from "netim2-shared";
 import type { BuyShopItemResponse, SellShopItemResponse } from "netim2-shared";
+import type { AcceptMissionResponse, MissionListResponse } from "netim2-shared";
 
 
 export interface CharacterSessionContextValue {
+    applyOnboardingResponse: (characterId: string, response: Pick<CharacterSession, "beginning">) => void;
+    applyMissionAcceptResponse: (characterId: string, response: AcceptMissionResponse) => void;
+    applyMissionListResponse: (characterId: string, response: MissionListResponse) => void;
     applyStoneSlotsResponse: (characterId: string, response: RerollStoneSlotsResponse) => void;
     applyEnchantResponse: (characterId: string, response: EnchantItemResponse) => void;
     applyStoneCleaningResponse: (characterId: string, response: CleanStonesResponse) => void;

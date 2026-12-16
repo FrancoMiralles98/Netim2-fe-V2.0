@@ -1,0 +1,62 @@
+.mission-pamphlet-glint {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+.mission-pamphlet-glint::before, .mission-pamphlet-glint::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+.mission-pamphlet-glint::before {
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    background: radial-gradient(circle, #fffef4 0 12%, #fff2bcdd 25%, #e6ba62bb 50%, #bd8a2844 72%);
+    clip-path: polygon(50% 0, 55% 38%, 72% 28%, 62% 45%, 100% 50%, 62% 55%, 72% 72%, 55% 62%, 50% 100%, 45% 62%, 28% 72%, 38% 55%, 0 50%, 38% 45%, 28% 28%, 45% 38%);
+    filter: drop-shadow(0 0 3px #fff0b8aa);
+    opacity: .85;
+    animation: mission-pamphlet-glint-spin 5s linear infinite;
+}
+.mission-pamphlet-glint::after {
+    z-index: -2;
+    inset: -6px;
+    background: radial-gradient(circle, #fff9df77, #e8ba5833 38%, transparent 72%);
+}
+@keyframes mission-pamphlet-glint-spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.mission-tutorial-pulse {
+    position: absolute;
+    inset: 3px;
+    z-index: 1;
+    border-radius: 2px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 100%, #ffe59a66, transparent 75%);
+    box-shadow: inset 0 0 7px #ffe3a077, 0 0 8px #f1c76b77;
+    animation: mission-tutorial-glow 1.8s ease-in-out infinite;
+}
+[data-mission-tutorial="true"] > .mission-button-surface > img {
+    animation: mission-tutorial-color 1.8s ease-in-out infinite;
+}
+@keyframes mission-tutorial-glow {
+    0%, 100% { opacity: .12; }
+    50% { opacity: .85; }
+}
+@keyframes mission-tutorial-color {
+    0%, 100% { filter: brightness(1) saturate(1); }
+    50% { filter: brightness(1.55) saturate(1.6) drop-shadow(0 0 4px #ffe1a088); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mission-pamphlet-glint::before { animation: none; transform: translate(-50%, -50%) rotate(25deg); }
+    .mission-tutorial-pulse { animation: none; opacity: .5; }
+    [data-mission-tutorial="true"] > .mission-button-surface > img { animation: none; filter: brightness(1.15) saturate(1.15); }
+}

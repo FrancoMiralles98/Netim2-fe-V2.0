@@ -1,0 +1,33 @@
+.capitan-section-button {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-width: 0;
+    height: 31px;
+    padding: 0 10px;
+    border: 0;
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    background: linear-gradient(125deg, #eed2a0, #7c5939 25%, #bc9159 55%, #efd7b1 80%, #725035);
+    color: #f6e4bf;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+    white-space: nowrap;
+    text-shadow: 0 2px 2px #000;
+    cursor: pointer;
+}
+.capitan-section-button::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    clip-path: inherit;
+    background: radial-gradient(ellipse at 50% 100%, #a65a2538, transparent 75%), linear-gradient(#3c2b1c, #17120d 60%, #302016);
+    box-shadow: inset 0 1px 1px #f2d9a34d, inset 0 -1px 2px #000;
+}
+.capitan-section-button[aria-pressed="true"]::before {
+    background: radial-gradient(ellipse at 50% 100%, #b87d4059, transparent 85%), linear-gradient(#60472a, #302013 60%, #4b301a);
+}
+.capitan-section-button[aria-pressed="true"] { color: #ffe7ac; }
+.capitan-section-button:hover { filter: brightness(1.2); }
+.capitan-section-button:active { filter: brightness(.95); }
+.capitan-section-button:focus-visible { outline: none; background: #ffe0a0; }

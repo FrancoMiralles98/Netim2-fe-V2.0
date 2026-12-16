@@ -12,15 +12,17 @@ import { Tienda } from "../../features/tiendas/Tienda";
 import { Herrero } from "../../features/herrero/Herrero";
 import { Orfebre } from "../../features/orfebre/Orfebre";
 import { Encantador } from "../../features/encantador/Encantador";
+import { Capitan } from "../../features/capitan/Capitan";
 import { esNpcShopId } from "../../features/tiendas/tiendas.config";
 import { useGameGuard } from "../../features/game/hooks/useGame";
 import { useStartFight } from "../../features/fight/hooks/useStartFight";
 import { FightView } from "../../features/fight/FightView";
 import { useHistoryDetail } from "../../features/game/hooks/useHistoryDetail";
 import { HistoryFightResult } from "../../features/game/components/historial/HistoryFightResult";
+import { BeginningModal } from "../../features/game/components/onboarding/BeginningModal";
 
 export const Game = () => {
-    const [activeSection, setActiveSection] = useState<CharacterSection | "explorar" | "herrero" | "orfebre" | "encantador" | NpcShopId>("perfil");
+    const [activeSection, setActiveSection] = useState<CharacterSection | "explorar" | "herrero" | "orfebre" | "encantador" | "capitan" | NpcShopId>("perfil");
     const {
         character,
         worldSessionId,
@@ -38,6 +40,7 @@ export const Game = () => {
 
     return (
         <>
+        {character.beginning && <BeginningModal key={character.id} character={character} />}
         <div hidden={Boolean(fight || historyDetail)}>
         <section
             id='bg'
@@ -63,6 +66,8 @@ export const Game = () => {
                     onGoldsmith={() => setActiveSection("orfebre")}
                     isEnchanterActive={activeSection === "encantador"}
                     onEnchanter={() => setActiveSection("encantador")}
+                    isCaptainActive={activeSection === "capitan"}
+                    onCaptain={() => setActiveSection("capitan")}
                 />
                 <div className={isExploring ? "min-w-0" : undefined}>
                     <CharacterSectionNav
@@ -75,6 +80,7 @@ export const Game = () => {
                     {!fight && activeSection === "herrero" && <Herrero key={character.id} character={character} />}
                     {!fight && activeSection === "orfebre" && <Orfebre key={character.id} character={character} />}
                     {!fight && activeSection === "encantador" && <Encantador key={character.id} character={character} />}
+                    {!fight && activeSection === "capitan" && <Capitan key={character.id} character={character} />}
                     {!fight && activeStore && <Tienda key={`${character.id}-${activeStore}`} character={character} tipo={activeStore} />}
                     {!fight && activeSection === "habilidades" && <CharacterSkillsPanel character={character} />}
                     {!fight && activeSection === "misiones" && (

@@ -1,10 +1,14 @@
 import type { ReinosNames } from "../types/backend/gameData/reinos.types";
+import type { ReactNode } from "react";
+import { TutorialMissionPulse } from "../animations/missions/mission-notice/TutorialMissionPulse";
 
 interface ButtonReinoProps {
     reino: ReinosNames;
     texto?: string;
     onClick?: () => void;
     pressed?: boolean;
+    cornerContent?: ReactNode;
+    tutorialMission?: boolean;
 }
 
 const HOVER_CLASS_NAME_BY_REINO = {
@@ -13,7 +17,7 @@ const HOVER_CLASS_NAME_BY_REINO = {
     chunjo: "hover:brightness-105 hover:saturate-110 hover:contrast-105",
 } satisfies Record<ReinosNames, string>;
 
-export const ButtonReino = ({ reino, texto, onClick, pressed }: ButtonReinoProps) => {
+export const ButtonReino = ({ reino, texto, onClick, pressed, cornerContent, tutorialMission = false }: ButtonReinoProps) => {
     const Element = onClick ? "button" : "div";
 
     const CssForReino: Record<ReinosNames, string> = {
@@ -27,8 +31,10 @@ export const ButtonReino = ({ reino, texto, onClick, pressed }: ButtonReinoProps
             type={onClick ? "button" : undefined}
             onClick={onClick}
             aria-pressed={onClick ? pressed : undefined}
-            className={`relative inline-block ${onClick ? "cursor-pointer" : "grayscale"}`}
+            data-mission-tutorial={tutorialMission || undefined}
+            className={`relative inline-block ${onClick ? "cursor-pointer" : ""}`}
         >
+            <span className={`mission-button-surface relative block ${onClick ? "" : "grayscale"}`}>
             <img
                 className={`transition-all w-[20rem] h-[30px] duration-200 ${onClick ? HOVER_CLASS_NAME_BY_REINO[reino] : ""}`}
                 src={`/button/boton-${reino}.png`}
@@ -58,6 +64,9 @@ export const ButtonReino = ({ reino, texto, onClick, pressed }: ButtonReinoProps
                         {texto}
                     </span>
                 )}
+            </span>
+            {tutorialMission && <TutorialMissionPulse />}
+            {cornerContent}
         </Element>
     );
 };

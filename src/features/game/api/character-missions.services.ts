@@ -1,7 +1,12 @@
-import type { ClaimMissionRequest, ClaimMissionResponse, MissionListResponse } from "netim2-shared";
+import type { AcceptMissionRequest, AcceptMissionResponse, ClaimMissionRequest, ClaimMissionResponse, MissionListResponse } from "netim2-shared";
 import { http } from "../../../api/http";
 import type { ApiResponse } from "../../../api/types/api-response.type";
 import { CHARACTER_MISSIONS_ROUTES } from "./character-missions.routes";
+
+export const acceptCharacterMissionRequest = async (characterId: string, body: AcceptMissionRequest): Promise<AcceptMissionResponse> => {
+    const response = await http.post<ApiResponse<AcceptMissionResponse>>(CHARACTER_MISSIONS_ROUTES.accept(characterId), body);
+    return response.data.data;
+};
 
 export const getCharacterMissionsRequest = async (characterId: string, signal: AbortSignal): Promise<MissionListResponse> => {
     const response = await http.get<ApiResponse<MissionListResponse>>(

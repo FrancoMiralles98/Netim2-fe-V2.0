@@ -16,6 +16,24 @@ export const useQuickHeal = () => {
         latestCharacter.current = character;
     }, [character]);
 
+    const resolveHealingResources = (current: NonNullable<typeof character>): QuickHealRequest["resources"] | null => {
+        const resources: QuickHealRequest["resources"] = [];
+        if (current.stats.general.hp.actual < current.stats.general.hp.max) resources.push("hp");
+        if (current.stats.general.mana.actual < current.stats.general.mana.max) resources.push("mana");
+        if (resources.length === 0) {
+            modal.showNotificationModal({ title: "Tu vida y maná ya están al máximo." });
+            return null;
+        }
+
+        const missingResources = getResourcesWithoutPotions(current.inventario, resources);
+        const availableResources = resources.filter(resource => !missingResources.includes(resource));
+        if (availableResources.length === 0) {
+            modal.showNotificationModal({ title: "No tienes pociones disponibles para los recursos que necesitas recuperar." });
+            return null;
+        }
+        return availableResources;
+    };
+
     const heal = async (characterId: string) => {
         if (pending.current) return;
         pending.current = true;
@@ -28,22 +46,8 @@ export const useQuickHeal = () => {
                 const current = latestCharacter.current;
                 if (!current || current.id !== characterId) return;
 
-                const resources: QuickHealRequest["resources"] = [];
-                if (current.stats.general.hp.actual < current.stats.general.hp.max) resources.push("hp");
-                if (current.stats.general.mana.actual < current.stats.general.mana.max) resources.push("mana");
-                if (resources.length === 0) {
-                    modal.showNotificationModal({ title: "Tu vida y maná ya están al máximo." });
-                    return;
-                }
-
-                const missingResources = getResourcesWithoutPotions(current.inventario, resources);
-                if (missingResources.length > 0) {
-                    const resourceNames = missingResources.map(resource => resource === "hp" ? "vida" : "maná");
-                    modal.showNotificationModal({
-                        title: `No tienes pociones disponibles para recuperar ${resourceNames.join(" y ")}.`,
-                    });
-                    return;
-                }
+                const resources = resolveHealingResources(current);
+                if (!resources) return;
 
                 const response = await quickHealRequest(characterId, { resources });
                 applyPotionUseResponse(characterId, response);
@@ -59,10 +63,12 @@ export const useQuickHeal = () => {
 
     const confirmQuickHeal = () => {
         if (!character || pending.current) return;
+        if (!resolveHealingResources(character)) return;
         modal.showActionModal({
             title: "Curación rápida de vida y maná",
-            subTitle: "Esta acción usará las pociones de menor a mayor recuperación para restablecer toda tu vida y maná. Solo se consumirán para los recursos que necesites recuperar.",
+            subTitle: "Se usarán las pociones disponibles de menor a mayor recuperación para recuperar vida y/o maná.",
             acceptText: "Recuperar",
+            tutorialTarget: "quick-heal-confirm",
             onAccept: () => { void heal(character.id); },
         });
     };

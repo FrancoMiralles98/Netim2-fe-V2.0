@@ -76,9 +76,17 @@
 }
 
 .mission-card {
+    --mission-accent: #5798d0;
     --card-surface-light: color-mix(in srgb, var(--mission-accent) 22%, #0e1013);
     --card-surface-dark: color-mix(in srgb, var(--mission-accent) 10%, #0e1013);
 }
+
+.mission-status-badge { --mission-accent: #5798d0; border-color: color-mix(in srgb, var(--mission-accent) 60%, transparent); background: color-mix(in srgb, var(--mission-accent) 18%, #0e1013); color: color-mix(in srgb, var(--mission-accent) 45%, white); }
+.mission-card[data-mission-category="main"],
+.mission-status-badge[data-mission-category="main"] { --mission-accent: #d75a53; }
+.mission-card[data-mission-category="side"],
+.mission-status-badge[data-mission-category="side"] { --mission-accent: #5daf74; }
+.mission-card-category { color: color-mix(in srgb, var(--mission-accent) 55%, white); }
 
 .mission-card-idle:is(:hover, :focus-visible) {
     border-color: color-mix(in srgb, var(--mission-accent) 72%, #24262a);

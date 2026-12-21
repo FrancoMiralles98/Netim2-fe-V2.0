@@ -36,6 +36,7 @@ export const ExperienceIndicator = ({ exp, expNextLv }: ExperienceIndicatorProps
         <div id="exp" className="flex justify-center items-center">
             <MiniTooltip text={`Experiencia: ${Math.floor(percentage)}%`}>
                 <div
+                    data-tutorial-target="experience"
                     className="h-[27px] w-[100px] overflow-hidden bg-[url('/game/exp.png')] bg-no-repeat"
                     style={{ backgroundPosition: `-${frame.x}px ${frame.y}px` }}
                     role="img"

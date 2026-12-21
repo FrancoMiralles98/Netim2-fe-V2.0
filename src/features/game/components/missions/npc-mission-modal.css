@@ -1,0 +1,7 @@
+.npc-mission-modal .mission-detail > h3,
+.npc-mission-modal .npc-mission-list > h2 { padding-right: 76px; }
+.npc-mission-menu {
+    height: min(520px, calc(100dvh - 32px));
+    padding: 24px;
+    background: url('/capitan/panel-capitan.png') center / 100% 100% no-repeat;
+}

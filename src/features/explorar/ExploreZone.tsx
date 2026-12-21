@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { GetMobsByUbicationResponse, MobSummary } from "netim2-shared";
+import { IdMob, type GetMobsByUbicationResponse, type MobSummary } from "netim2-shared";
 import { MobInfoModal } from "./MobInfoModal";
 
 const ENEMY_LABELS = {
@@ -27,6 +27,7 @@ const ZoneMobCard = ({ mob, onOpen }: { mob: MobSummary; onOpen: () => void }) =
             type="button"
             aria-haspopup="dialog"
             aria-label={`Ver información de ${mob.nombre}`}
+            data-tutorial-target={mob.idMob === IdMob.PERRO_SALVAJE ? "wild-dog" : undefined}
             onClick={onOpen}
             className="absolute inset-0 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-amber-200"
         />

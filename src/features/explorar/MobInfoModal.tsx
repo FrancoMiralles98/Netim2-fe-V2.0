@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import type { GetMobInfoResponse, MobSummary } from "netim2-shared";
+import { IdMob, type GetMobInfoResponse, type MobSummary } from "netim2-shared";
 import { getMobImagePath } from "../../shared/images/getMobImagePath";
 import { getMobInfoRequest } from "./api/explore.services";
 import { MobGeneralStatsPanel } from "./MobGeneralStatsPanel";
@@ -173,6 +173,7 @@ export const MobInfoModal = ({ mob, onClose, onFight, isStartingFight }: MobInfo
                 <button
                     type="button"
                     onClick={() => setIsChoosingQuantity(true)}
+                    data-tutorial-target={mob.idMob === IdMob.PERRO_SALVAJE ? "fight-dog" : undefined}
                     disabled={isStartingFight || state.status !== "ready" || !info || info.maxQuantitySpawn < 1}
                     aria-busy={isStartingFight}
                     className="mob-fight-button absolute bottom-[3.5%] left-1/2 z-10 aspect-[250/76] w-[25%] max-w-[250px] -translate-x-1/2 cursor-pointer bg-[url('/utils/explorar/boton-pelea.png')] bg-contain bg-center bg-no-repeat font-metin text-sm font-semibold text-amber-100 [text-shadow:0_1px_3px_#000] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-wait disabled:opacity-60 sm:text-xl"
@@ -182,6 +183,7 @@ export const MobInfoModal = ({ mob, onClose, onFight, isStartingFight }: MobInfo
             </div>
             {isChoosingQuantity && info && (
                 <FightQuantityModal
+                    tutorialTarget={mob.idMob === IdMob.PERRO_SALVAJE ? "fight-confirm" : undefined}
                     mobName={info.nombre}
                     maxQuantity={info.maxQuantitySpawn}
                     onClose={() => setIsChoosingQuantity(false)}

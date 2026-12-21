@@ -4,6 +4,7 @@ import { InventoryItemVisual } from "../../inventory/components/InventoryItemVis
 import { EncantadorChanneling } from "../../../shared/animations";
 
 interface EnchantMaterialOfferingProps {
+    tutorialTarget?: string;
     material: ItemDTO;
     owned: number;
     isPending: boolean;
@@ -12,7 +13,7 @@ interface EnchantMaterialOfferingProps {
     onAction?: () => void;
 }
 
-export const EnchantMaterialOffering = ({ material, owned, isPending, label, chance, onAction }: EnchantMaterialOfferingProps) => (
+export const EnchantMaterialOffering = ({ material, owned, isPending, label, chance, onAction, tutorialTarget }: EnchantMaterialOfferingProps) => (
     <section aria-label={`Material requerido para ${label.toLowerCase()}`} className="enchant-add-material">
         <EncantadorChanneling active={isPending} className="enchant-add-material__main">
             <div className="enchant-add-material__content">
@@ -31,7 +32,7 @@ export const EnchantMaterialOffering = ({ material, owned, isPending, label, cha
             </div>
             <div className="enchant-add-material__connector" data-channeling="connector" aria-hidden="true"><span>✧</span></div>
             <div className="enchant-add-material__action">
-                <button type="button" disabled={isPending || owned < 1 || !onAction} onClick={onAction} aria-busy={isPending} data-channeling="button" className="enchant-add-material__button">
+                <button type="button" data-tutorial-target={tutorialTarget} disabled={isPending || owned < 1 || !onAction} onClick={onAction} aria-busy={isPending} data-channeling="button" className="enchant-add-material__button">
                     <span className="enchant-add-material__button-label">
                         <span className={isPending ? "invisible" : undefined} aria-hidden={isPending}>{label}</span>
                         <span className={isPending ? undefined : "invisible"} aria-hidden={!isPending}>Canalizando…</span>

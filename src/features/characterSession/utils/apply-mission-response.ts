@@ -1,15 +1,12 @@
-import type { AcceptMissionResponse, CharacterSession, MissionListResponse, MissionProgressResponse } from "netim2-shared";
+import type { AcceptMissionResponse, CharacterSession, MissionListResponse } from "netim2-shared";
+import { deserializeMissionProgress } from "./deserialize-mission-progress.ts";
+import { applyMissionRewardUpdatesToCharacter } from "./apply-mission-reward-updates.ts";
+export { deserializeMissionProgress } from "./deserialize-mission-progress.ts";
 
-export const deserializeMissionProgress = ({ startedAt, expiresAt, completedAt, ...progress }: MissionProgressResponse) => ({
-    ...progress,
-    startedAt: new Date(startedAt),
-    ...(expiresAt ? { expiresAt: new Date(expiresAt) } : {}),
-    ...(completedAt ? { completedAt: new Date(completedAt) } : {}),
-});
-
-export const applyMissionAcceptToCharacter = (character: CharacterSession, { mission }: AcceptMissionResponse): CharacterSession => {
-    if (!mission.progress) return character;
-    return {
+export const applyMissionAcceptToCharacter = (character: CharacterSession, response: AcceptMissionResponse): CharacterSession => {
+    const { mission } = response;
+    if (!mission.progress) return applyMissionRewardUpdatesToCharacter(character, response);
+    return applyMissionRewardUpdatesToCharacter({
         ...character,
         mission_option: {
             ...character.mission_option,
@@ -18,14 +15,14 @@ export const applyMissionAcceptToCharacter = (character: CharacterSession, { mis
                 deserializeMissionProgress(mission.progress),
             ],
         },
-    };
+    }, response);
 };
 
-export const applyMissionListToCharacter = (character: CharacterSession, response: MissionListResponse): CharacterSession => ({
+export const applyMissionListToCharacter = (character: CharacterSession, response: MissionListResponse): CharacterSession => applyMissionRewardUpdatesToCharacter({
     ...character,
     mission_option: {
         ...character.mission_option,
         idMissionsDone: response.idMissionsDone,
         missionsInProgress: response.active.flatMap(mission => mission.progress ? [deserializeMissionProgress(mission.progress)] : []),
     },
-});
+}, response);

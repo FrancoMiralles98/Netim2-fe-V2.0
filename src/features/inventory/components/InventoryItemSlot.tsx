@@ -4,6 +4,7 @@ import { InventoryItemTooltip } from "./InventoryItemTooltip";
 import { InventoryItemVisual } from "./InventoryItemVisual";
 
 interface InventoryItemSlotProps {
+    tutorialTargets?: string;
     item: InventoryItem;
     character: Pick<CharacterSession, "lv" | "raza">;
     menuOpen: boolean;
@@ -33,11 +34,12 @@ interface InventoryItemSlotProps {
     onCloseQuantity?: () => void;
 }
 
-export const InventoryItemSlot = ({ item, character, menuOpen, suppressTooltip, selectionMode = false, saleQuantity = 0, onToggleMenu, onCloseMenu, onMove, onEquip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, splitDisabled, openBulkDisabled, quantityOpen, quantityAction, onConfirmQuantity, onCloseQuantity }: InventoryItemSlotProps) => {
+export const InventoryItemSlot = ({ item, tutorialTargets, character, menuOpen, suppressTooltip, selectionMode = false, saleQuantity = 0, onToggleMenu, onCloseMenu, onMove, onEquip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, splitDisabled, openBulkDisabled, quantityOpen, quantityAction, onConfirmQuantity, onCloseQuantity }: InventoryItemSlotProps) => {
 
     return (
         <div
             className="absolute z-10 flex items-center justify-center"
+            data-tutorial-target={tutorialTargets}
             style={{
                 top: item.position.row * INVENTORY_SLOT_SIZE,
                 left: item.position.col * INVENTORY_SLOT_SIZE,

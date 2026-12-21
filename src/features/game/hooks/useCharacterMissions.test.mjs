@@ -11,12 +11,13 @@ const directory = path.dirname(fileURLToPath(import.meta.url));
 const progress = { missionId: 1, attemptId: "attempt", startedAt: "2026-12-16T12:00:00Z", expiresAt: "2026-12-17T12:00:00Z", objectivesProgress: [] };
 const mission = { id: 1, owner: "capitan", category: "tutorial", status: "available" };
 const character = { id: "character/id", yang: 10, mission_option: { idMissionsDone: [9], missionsInProgress: [] } };
-const setup = ({ failAccept = false, failRefresh = false, owner = "capitan" } = {}) => {
+const setup = ({ failAccept = false, failRefresh = false, owner = "capitan", missionOwner = "capitan" } = {}) => {
+    const offeredMission = { ...mission, owner: missionOwner };
     const states = [], refs = [], cache = new Map(), requests = [], errors = [], cleanups = [];
     let stateIndex = 0, refIndex = 0, mounted = false, getCount = 0, resolveAccept;
     const pending = new Promise(resolve => { resolveAccept = resolve; });
     const context = {
-        character: structuredClone(character), gameConfig: { missions: [mission] },
+        character: structuredClone(character), gameConfig: { missions: [offeredMission] },
         runCharacterMutation: async (_, action) => action(),
         applyMissionAcceptResponse(_, response) {
             context.character = applyMissionAcceptToCharacter(context.character, response);
@@ -49,14 +50,14 @@ const setup = ({ failAccept = false, failRefresh = false, owner = "capitan" } = 
                         getCount++;
                         if (getCount > 1 && failRefresh) throw Error("refresh failed");
                         return { data: { data: getCount === 1 ? {
-                            available: [mission, { ...mission, id: 2, owner: "herrero" }], active: [], idMissionsDone: [9],
-                        } : { available: [], active: [{ ...mission, status: "in_progress", progress }], idMissionsDone: [9] } } };
+                            available: [offeredMission, { ...mission, id: 2, owner: missionOwner === "herrero" ? "capitan" : "herrero" }], active: [], idMissionsDone: [9],
+                        } : { available: [], active: [{ ...offeredMission, status: "in_progress", progress }], idMissionsDone: [9] } } };
                     },
                     post: async (url, body) => {
                         requests.push({ method: "POST", url, body });
                         await pending;
                         if (failAccept) throw Error("accept failed");
-                        return { data: { data: { mission: { ...mission, status: "in_progress", progress } } } };
+                        return { data: { data: { mission: { ...offeredMission, status: "in_progress", progress } } } };
                     },
                 } };
                 return load(path.resolve(path.dirname(filename), name + ".ts"));
@@ -68,10 +69,26 @@ const setup = ({ failAccept = false, failRefresh = false, owner = "capitan" } = 
     return {
         render() { stateIndex = 0; refIndex = 0; const value = useCharacterMissions(character.id, owner); mounted = true; return value; },
         unmount() { cleanups.forEach(cleanup => cleanup?.()); },
-        requests, context, errors, resolveAccept,
+        requests, context, errors, resolveAccept, mission: offeredMission,
     };
 };
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+for (const owner of ["herrero", "orfebre", "encantador"]) {
+test(`filtra las misiones de ${owner} y permite aceptarlas con el mismo contrato HTTP`, async () => {
+    const state = setup({ owner, missionOwner: owner });
+    state.render(); await flush();
+    const hook = state.render();
+    assert.equal(hook.state.missions.length, 1);
+    assert.equal(hook.state.missions[0].owner, owner);
+    const accepting = hook.accept(state.mission);
+    state.resolveAccept(); await accepting;
+    assert.deepEqual(JSON.parse(JSON.stringify(state.requests[1])), { method: "POST", url: "character/character%2Fid/missions/accept", body: { missionId: 1 } });
+    assert.equal(state.render().state.missions.length, 0);
+    assert.equal(state.context.character.mission_option.missionsInProgress[0].attemptId, "attempt");
+    assert.equal(state.errors.length, 0);
+});
+}
 
 test("lista solo las disponibles del Capitán y acepta una vez con el contrato HTTP correcto", async () => {
     const state = setup(); state.render(); await flush();

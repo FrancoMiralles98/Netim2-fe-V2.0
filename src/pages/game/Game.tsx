@@ -20,8 +20,11 @@ import { FightView } from "../../features/fight/FightView";
 import { useHistoryDetail } from "../../features/game/hooks/useHistoryDetail";
 import { HistoryFightResult } from "../../features/game/components/historial/HistoryFightResult";
 import { BeginningModal } from "../../features/game/components/onboarding/BeginningModal";
+import { TutorialGuide } from "../../features/tutorial/TutorialGuide";
 
 export const Game = () => {
+    const [isForgePending, setIsForgePending] = useState(false);
+    const [isEnchantPending, setIsEnchantPending] = useState(false);
     const [activeSection, setActiveSection] = useState<CharacterSection | "explorar" | "herrero" | "orfebre" | "encantador" | "capitan" | NpcShopId>("perfil");
     const {
         character,
@@ -41,6 +44,7 @@ export const Game = () => {
     return (
         <>
         {character.beginning && <BeginningModal key={character.id} character={character} />}
+        <TutorialGuide character={character} activeSection={activeSection} isInFight={Boolean(fight)} isForgePending={isForgePending} isEnchantPending={isEnchantPending} isHistoryOpen={Boolean(historyDetail)} onNavigate={setActiveSection} />
         <div hidden={Boolean(fight || historyDetail)}>
         <section
             id='bg'
@@ -74,12 +78,13 @@ export const Game = () => {
                         reino={reino}
                         activeSection={activeSection === "perfil" || activeSection === "habilidades" || activeSection === "misiones" || activeSection === "historial" ? activeSection : null}
                         onSelectSection={setActiveSection}
+                        hasClaimableMissions={character.mission_option.missionsInProgress.some(mission => Boolean(mission.completedAt) && !character.mission_option.idMissionsDone.includes(mission.missionId))}
                     />
 
                     {!fight && activeSection === "perfil" && <CharacterPanel character={character} />}
-                    {!fight && activeSection === "herrero" && <Herrero key={character.id} character={character} />}
+                    {!fight && activeSection === "herrero" && <Herrero key={character.id} character={character} onBusyChange={setIsForgePending} />}
                     {!fight && activeSection === "orfebre" && <Orfebre key={character.id} character={character} />}
-                    {!fight && activeSection === "encantador" && <Encantador key={character.id} character={character} />}
+                    {!fight && activeSection === "encantador" && <Encantador key={character.id} character={character} onBusyChange={setIsEnchantPending} />}
                     {!fight && activeSection === "capitan" && <Capitan key={character.id} character={character} />}
                     {!fight && activeStore && <Tienda key={`${character.id}-${activeStore}`} character={character} tipo={activeStore} />}
                     {!fight && activeSection === "habilidades" && <CharacterSkillsPanel character={character} />}

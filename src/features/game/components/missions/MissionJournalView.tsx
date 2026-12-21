@@ -28,7 +28,7 @@ const activeFilterSurface = [
 ].join(" ");
 
 export interface MissionJournalProps {
-    character: Pick<CharacterSession, "id" | "reino" | "exp_next_lv" | "lv" | "raza">;
+    character: Pick<CharacterSession, "id" | "reino" | "exp_next_lv" | "lv" | "raza"> & Partial<Pick<CharacterSession, "mission_option">>;
 }
 
 interface MissionJournalViewProps extends MissionJournalProps {

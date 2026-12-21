@@ -13,7 +13,7 @@ interface ForgeModifiersProps {
 }
 
 export const ForgeModifiers = ({ modifiers, character, item, selectedModifierId, isPending, onSelect }: ForgeModifiersProps) => (
-    <section className="forge-modifiers" aria-label="Bonificadores de forja">
+    <section data-tutorial-target="forge-modifiers" className="forge-modifiers" aria-label="Bonificadores de forja">
         <img src="/herrero/panel-bonificaciones.png" alt="" className="forge-modifiers__frame" />
         <h2>Bonificadores</h2>
         <div className="forge-modifiers__items">

@@ -87,6 +87,14 @@ export const InventoryItemTooltip = ({
     const [isOpen, setIsOpen] = useState(false);
     const hasActions = Boolean(onToggleMenu && onCloseMenu && (onMove || onEquip || onUnequip || onUse || onOpen || onOpenBulk || onSplit || onMerge || onDiscard || onSell || onForge || onGoldsmith || onEnchanter || onAddStone));
     const hasDetails = item.type === "equip" || item.type === "utility";
+    let tutorialTarget: string | undefined;
+    if (!selectionMode && item.type === "equip") {
+        if (onForge) tutorialTarget = "forge-equipment";
+        else if (item.sub_type_equip === "arma") {
+            if (onUnequip) tutorialTarget = "equipped-weapon";
+            else if (onEquip && character && character.lv >= item.lvReq && (!item.restricted.length || item.restricted.includes(character.raza))) tutorialTarget = "inventory-weapon";
+        }
+    }
 
     const openTooltip = () => {
         if (!hasDetails || suppressTooltip) return;
@@ -97,6 +105,7 @@ export const InventoryItemTooltip = ({
         <>
             <div
                 ref={triggerRef}
+                data-tutorial-target={tutorialTarget}
                 className="h-full w-full cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#e9cf99]"
                 role={hasActions ? "button" : "group"}
                 tabIndex={0}
@@ -124,7 +133,7 @@ export const InventoryItemTooltip = ({
             >
                 {children}
             </div>
-            {menuOpen && hasActions && onCloseMenu && <InventoryItemActionMenu anchorRef={triggerRef} onClose={onCloseMenu} onMove={onMove} onEquip={onEquip} onUnequip={onUnequip} onUse={onUse} onOpen={onOpen} onOpenBulk={onOpenBulk} onSplit={onSplit} onMerge={onMerge} onDiscard={onDiscard} onSell={onSell} onForge={onForge} onGoldsmith={onGoldsmith} onEnchanter={onEnchanter} onAddStone={onAddStone} splitDisabled={splitDisabled} openBulkDisabled={openBulkDisabled} />}
+            {menuOpen && hasActions && onCloseMenu && <InventoryItemActionMenu anchorRef={triggerRef} tutorialEquipment={item.type === "equip"} tutorialWeapon={item.type === "equip" && item.sub_type_equip === "arma"} onClose={onCloseMenu} onMove={onMove} onEquip={onEquip} onUnequip={onUnequip} onUse={onUse} onOpen={onOpen} onOpenBulk={onOpenBulk} onSplit={onSplit} onMerge={onMerge} onDiscard={onDiscard} onSell={onSell} onForge={onForge} onGoldsmith={onGoldsmith} onEnchanter={onEnchanter} onAddStone={onAddStone} splitDisabled={splitDisabled} openBulkDisabled={openBulkDisabled} />}
             {quantityOpen && quantityAction && item.type === "utility" && onConfirmQuantity && onCloseQuantity && (
                 <ItemQuantityPopover
                     anchorRef={triggerRef}

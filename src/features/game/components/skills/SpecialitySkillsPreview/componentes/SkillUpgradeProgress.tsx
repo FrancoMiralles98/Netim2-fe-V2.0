@@ -16,7 +16,7 @@ export const SkillUpgradeProgress = () => {
             {(status === "maximum" || (status === "ready" && !data?.next)) && <p className="text-slate-400">Nivel máximo alcanzado.</p>}
             {status === "ready" && data?.next && <>
                 <p>Siguiente nivel: <span className="text-green-400">{data.next.mastery} · Nivel {data.next.lv}</span></p>
-                <button type="button" disabled={!data.canUpgrade || isPending} onClick={() => upgrade(data.current.id)} className={`w-full rounded border border-amber-300/70 bg-amber-400/15 px-4 py-2 text-amber-200 disabled:cursor-not-allowed disabled:opacity-50 ${data.canUpgrade && !isPending ? 'animate-pulse cursor-pointer hover:animate-none hover:bg-amber-400/25 motion-reduce:animate-none' : ''}`}>Subir de nivel</button>
+                <button type="button" data-tutorial-target="skill-upgrade" disabled={!data.canUpgrade || isPending} onClick={() => upgrade(data.current.id)} className={`w-full rounded border border-amber-300/70 bg-amber-400/15 px-4 py-2 text-amber-200 disabled:cursor-not-allowed disabled:opacity-50 ${data.canUpgrade && !isPending ? 'animate-pulse cursor-pointer hover:animate-none hover:bg-amber-400/25 motion-reduce:animate-none' : ''}`}>Subir de nivel</button>
                 {data.cost?.type === "skill_points" && <p>Coste: {data.cost.amount} {data.cost.amount === 1 ? "punto de habilidad" : "puntos de habilidad"}</p>}
                 {data.cost?.type === "materials" && <SkillUpgradeMaterials items={data.cost.items} />}
                 {!data.canUpgrade && <p className="text-amber-200">{data.reason ?? "Mejora no disponible."}</p>}

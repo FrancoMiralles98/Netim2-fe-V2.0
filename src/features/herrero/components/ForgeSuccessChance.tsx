@@ -7,7 +7,7 @@ export const ForgeSuccessChance = ({ chance }: { chance: number }) => {
     const tone = chance >= 70 ? "high" : chance >= 40 ? "medium" : "low";
 
     return (
-        <div className="forge-success-chance" data-tone={tone}>
+        <div data-tutorial-target="forge-success" className="forge-success-chance" data-tone={tone}>
             <span className="forge-success-chance__label">Éxito</span>
             <div className="forge-success-chance__value">
                 <svg aria-hidden="true" viewBox="0 0 240 100" preserveAspectRatio="none" className="forge-success-chance__brush">

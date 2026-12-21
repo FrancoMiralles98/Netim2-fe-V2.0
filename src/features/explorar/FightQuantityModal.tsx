@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 interface FightQuantityModalProps {
+    tutorialTarget?: string;
     mobName: string;
     maxQuantity: number;
     onConfirm: (quantity: number) => void;
     onClose: () => void;
 }
 
-export const FightQuantityModal = ({ mobName, maxQuantity, onConfirm, onClose }: FightQuantityModalProps) => {
+export const FightQuantityModal = ({ mobName, maxQuantity, onConfirm, onClose, tutorialTarget }: FightQuantityModalProps) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const titleId = useId();
@@ -46,6 +47,7 @@ export const FightQuantityModal = ({ mobName, maxQuantity, onConfirm, onClose }:
                 </label>
                 <input
                     ref={inputRef}
+                    data-tutorial-target={tutorialTarget && maxQuantity >= 2 && parsedQuantity !== 2 ? "fight-quantity-two" : undefined}
                     id={quantityId}
                     type="number"
                     min={1}
@@ -56,11 +58,14 @@ export const FightQuantityModal = ({ mobName, maxQuantity, onConfirm, onClose }:
                     onChange={(event) => setQuantity(event.target.value)}
                     className="mt-2 w-full rounded border border-[#80603a] bg-black/60 px-3 py-2 text-white outline-none focus:border-amber-200"
                 />
+                <p className="tutorial-quantity-hint mt-3 hidden border-l-2 border-[#a18147] bg-[#a18147]/10 px-3 py-2 text-[13px] leading-relaxed text-[#f5d28a]">
+                    Podés luchar contra varios enemigos a la vez. Elegí <strong>2</strong> para enfrentarte a ambos en un mismo combate.
+                </p>
                 <div className="mt-5 flex justify-end gap-3">
                     <button type="button" onClick={onClose} className="cursor-pointer px-3 py-2 text-stone-300 hover:text-white">
                         Cancelar
                     </button>
-                    <button type="submit" disabled={!isValid} className="cursor-pointer rounded border border-[#b18853] bg-[#56351d] px-4 py-2 font-semibold hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40">
+                    <button type="submit" data-tutorial-target={tutorialTarget} disabled={!isValid} className="cursor-pointer rounded border border-[#b18853] bg-[#56351d] px-4 py-2 font-semibold hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40">
                         Aceptar
                     </button>
                 </div>

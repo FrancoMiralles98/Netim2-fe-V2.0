@@ -10,7 +10,7 @@ export const CharacterInventoryPanel = ({ character }: { character: CharacterSes
     const { confirmQuickHeal, isPending } = useQuickHeal();
 
     return (
-    <div className="h-full w-full bg-[url('/game/marco-inventario-horizontal.png')] bg-[length:100%_100%] bg-no-repeat font-sans">
+    <div data-tutorial-target="inventory" className="h-full w-full bg-[url('/game/marco-inventario-horizontal.png')] bg-[length:100%_100%] bg-no-repeat font-sans">
         <div className="flex h-[17%] w-full items-center px-[3%]">
             <h2 className="text-[17px] mt-3 font-semibold text-[#e9cf99] [text-shadow:0_1px_2px_#000]">
                 Inventario
@@ -20,6 +20,7 @@ export const CharacterInventoryPanel = ({ character }: { character: CharacterSes
                 onClick={confirmQuickHeal}
                 disabled={isPending}
                 aria-label="Curación rápida de vida y maná"
+                data-tutorial-target="quick-heal"
                 title="Curación rápida de vida y maná"
                 className="mt-3 ml-2 size-7 shrink-0 cursor-pointer rounded hover:brightness-125 focus-visible:outline-2 focus-visible:outline-amber-200 disabled:cursor-wait disabled:opacity-50"
             >

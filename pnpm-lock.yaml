@@ -12,8 +12,8 @@ importers:
         specifier: ^1.18.1
         version: 1.18.1(debug@4.4.3)
       netim2-shared:
-        specifier: github:FrancoMiralles98/netim2-shared#v0.5.18
-        version: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/72364016990cd1c6e6a0c1f9f1d2edf46ddffb05
+        specifier: github:FrancoMiralles98/netim2-shared#v0.5.26
+        version: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/744cf4574b6cea5ef2dbf5b0488b056edbe43d6c
       react:
         specifier: ^19.2.7
         version: 19.2.7
@@ -975,9 +975,9 @@ packages:
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
-  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/72364016990cd1c6e6a0c1f9f1d2edf46ddffb05:
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/72364016990cd1c6e6a0c1f9f1d2edf46ddffb05}
-    version: 0.5.18
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/744cf4574b6cea5ef2dbf5b0488b056edbe43d6c:
+    resolution: {gitHosted: true, integrity: sha512-ewgUFVDpEy036vKi/AHz8jYpOv7dq3K7gbmZsVJzQr4EmOPsxvQET9zhxpPaXsi+F1Z1zrCS1jyc8W+le1kmfQ==, tarball: https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/744cf4574b6cea5ef2dbf5b0488b056edbe43d6c}
+    version: 0.5.26
 
   node-releases@2.0.50:
     resolution: {integrity: sha512-J6l92tKHX6w8Jy5nO1Vuc01NoIiRGi/d6qBKVxh+IQ8Cr3b6HbVNfKiF8ZpFKufTwpwxMmce2W3iQZ861ZRyTg==}
@@ -2069,7 +2069,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/72364016990cd1c6e6a0c1f9f1d2edf46ddffb05: {}
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/744cf4574b6cea5ef2dbf5b0488b056edbe43d6c: {}
 
   node-releases@2.0.50: {}
 

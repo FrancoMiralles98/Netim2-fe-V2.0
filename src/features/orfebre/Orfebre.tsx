@@ -17,6 +17,7 @@ import { StoneExtractionModal } from "./components/StoneExtractionModal";
 import { SpeechBubble } from "../../shared/speech-bubble/SpeechBubble";
 import { getOrfebreComment, getOrfebreWelcomeComment } from "./orfebre-comments";
 import { useStoneSlotsReroll } from "./hooks/useStoneSlotsReroll";
+import { NpcMissionsButton } from "../game/components/missions/NpcMissionsButton";
 import "./orfebre.css";
 
 interface OrfebreProps {
@@ -97,6 +98,7 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
                     alt="Taller del orfebre con sus herramientas y gemas"
                     className="block h-auto w-full"
                 />
+                <NpcMissionsButton character={sessionCharacter} owner="orfebre" npcName="El Orfebre" disabled={isPending} />
                 {comment?.characterId === sessionCharacter.id && (
                     <div className="orfebre-comment" hidden={isPending || extraction.selection !== null || slotsReroll.selection !== null}>
                         <SpeechBubble key={comment.id} durationMs={10_000}>{comment.text}</SpeechBubble>

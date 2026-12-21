@@ -17,6 +17,7 @@ import { ItemSpecialImage } from "../../shared/animations";
 import { useChestActions } from "./hooks/useChestActions";
 import { ChestRewardModal } from "./components/ChestRewardModal";
 import { PickChestSelectionModal } from "./components/PickChestSelectionModal";
+import { getEnchanterEquipmentTargets } from "../tutorial/enchanter-tutorial";
 
 const INVENTORY_SLOTS = Array.from(
     { length: INVENTORY_COLUMNS * INVENTORY_ROWS },
@@ -157,6 +158,7 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEn
                 <InventoryItemSlot
                     key={item.id}
                     item={item}
+                    tutorialTargets={onEnchanter && !quickSale && !isPending ? getEnchanterEquipmentTargets(item, gameConfig?.encantador.actions) : undefined}
                     character={character}
                     menuOpen={!quickSale && activeMenuItemId === item.id}
                     selectionMode={quickSale}

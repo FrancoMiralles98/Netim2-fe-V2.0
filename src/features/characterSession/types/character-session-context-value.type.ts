@@ -12,9 +12,13 @@ import type { CharacterFightResultResponse } from "netim2-shared";
 import type { ClaimCharacterHistoryRewardsResponse, ClaimHistoryRewardsResponse } from "netim2-shared";
 import type { BuyShopItemResponse, SellShopItemResponse } from "netim2-shared";
 import type { AcceptMissionResponse, MissionListResponse } from "netim2-shared";
+import type { ResetCharacterAttributeResponse } from "netim2-shared";
+import type { ResetCharacterSpecialityResponse } from "netim2-shared";
 
 
 export interface CharacterSessionContextValue {
+    applySpecialityResetResponse: (characterId: string, response: ResetCharacterSpecialityResponse) => void;
+    applyAttributeResetResponse: (characterId: string, response: ResetCharacterAttributeResponse) => void;
     applyOnboardingResponse: (characterId: string, response: Pick<CharacterSession, "beginning">) => void;
     applyMissionAcceptResponse: (characterId: string, response: AcceptMissionResponse) => void;
     applyMissionListResponse: (characterId: string, response: MissionListResponse) => void;

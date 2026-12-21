@@ -24,7 +24,7 @@ export const CharacterPanel = ({ character }: CharacterPanelProps) => {
                 className="mx-[3.9%] mt-[3%] min-h-0 grid grid-cols-[44%_auto] "
             >
                 <CharacterIdentity character={character} />
-                <div className="flex min-h-0 flex-col ">
+                <div data-tutorial-target="attributes" className="flex min-h-0 flex-col ">
                     <h1 className="text-metin-label text-[18px]! mt-[2rem] text-center">Atributos</h1>
                     <img src="/game/hr-custom.png" className="w-[95%] mx-auto" alt="" />
                     <div className="flex min-h-0 gap-10 flex-1 justify-center b items-center">

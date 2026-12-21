@@ -1,11 +1,8 @@
 import { useId } from "react";
 import type { MissionListEntry } from "netim2-shared";
 import type { MissionJournalProps } from "./MissionJournalView";
-import { formatExperienceReward } from "../../../../shared/formatters/experience-reward";
-import { MiniTooltip } from "../../../../shared/tooltip/components/MiniTooltip";
-import { InventoryItemTooltip } from "../../../inventory/components/InventoryItemTooltip";
-import { InventoryItemVisual } from "../../../inventory/components/InventoryItemVisual";
-import { INVENTORY_SLOT_SIZE } from "../../../inventory/inventory.constants";
+import type { MissionWithRewardPreviews } from "../../types/mission-rewards.type";
+import { MissionRewardGroup } from "./MissionRewardGroup";
 import { getMissionObjectiveLabel } from "./mission-objective-label";
 import { MissionStatusBadge } from "./MissionCard";
 import "./mission-journal.css";
@@ -31,21 +28,23 @@ const MissionDivider = () => (
 );
 
 interface MissionDetailProps extends MissionJournalProps {
-    mission: MissionListEntry;
+    mission: MissionWithRewardPreviews;
     claim?: (mission: MissionListEntry) => Promise<void>;
     accept?: (mission: MissionListEntry) => Promise<void>;
     isClaiming: boolean;
     titleId?: string;
 }
-const REWARD_SLOT_ROWS = 3;
 export const MissionDetail = ({ character, mission: selected, claim, accept, isClaiming, titleId: providedTitleId }: MissionDetailProps) => {
     const generatedTitleId = useId();
     const titleId = providedTitleId ?? generatedTitleId;
-    const expNextLv = character.exp_next_lv;
-    const scrollObjectives = (selected.steps.reduce((total, step) => total + step.objectives.length, 0) ?? 0) > 3;
-    const objectiveProgress = new Map(selected.progress?.objectivesProgress.map(({ objectiveId, count }) => [objectiveId, count]));
-    const activeStepIndex = selected.steps.findIndex((step) => step.id === selected.progress?.activeStepId) ?? -1;
-    const itemRewards = selected.rewards.filter((reward) => reward.type === "item") ?? [];
+    const progress = character.mission_option?.missionsInProgress.find(attempt => attempt.missionId === selected.id && attempt.attemptId === selected.progress?.attemptId) ?? selected.progress;
+    const scrollObjectives = selected.steps.reduce((total, step) => total + step.objectives.length, 0) > 3 || selected.steps.some(step => step.rewards?.length);
+    const objectiveProgress = new Map(progress?.objectivesProgress.map(({ objectiveId, count }) => [objectiveId, count]));
+    const activeStepIndex = selected.steps.findIndex((step) => step.id === progress?.activeStepId) ?? -1;
+    const raceAcceptRewards = selected.resolvedRaceEquipmentRewards?.filter(group => group.grantOn === "accept").flatMap(group => group.rewards) ?? [];
+    const raceFinalRewards = selected.resolvedRaceEquipmentRewards?.filter(group => group.grantOn === "claim").flatMap(group => group.rewards) ?? [];
+    const acceptRewards = [...selected.acceptRewards ?? [], ...raceAcceptRewards];
+    const finalRewards = [...selected.rewards, ...raceFinalRewards];
 
     return (
         <article aria-labelledby={titleId} className="mission-detail relative isolate flex aspect-[426/400] min-w-0 flex-col bg-[url('/utils/missions/fondo-mision.png')] bg-[length:100%_100%] bg-no-repeat px-6 pt-5 pb-6">
@@ -54,7 +53,7 @@ export const MissionDetail = ({ character, mission: selected, claim, accept, isC
                 <span className="rounded-full border border-[#a18147]/60 bg-[#352817] px-2 py-0.5 text-xs text-[#f3d08b]">
                     {missionCategoryLabels[selected.category]}
                 </span>
-                <MissionStatusBadge status={selected.status} />
+                <MissionStatusBadge status={selected.status} category={selected.category} />
                 <span className="ml-auto text-xs capitalize text-stone-300">{selected.owner.replaceAll("_", " ")}</span>
             </div>
             <p key={selected.id} className="custom-scrollbar max-h-28 overflow-y-auto whitespace-pre-line pr-2 text-sm leading-relaxed [text-shadow:0_1px_3px_#000]" tabIndex={0}>
@@ -84,7 +83,7 @@ export const MissionDetail = ({ character, mission: selected, claim, accept, isC
                                     const completed = progress >= objective.quantity;
                                     return (
                                         <li key={objective.id} className="flex items-center gap-2 rounded-md border border-stone-500/50 bg-[#191a1b] p-1.5">
-                                            <MissionIconPlaceholder />
+                                            {objective.type !== "action" && <MissionIconPlaceholder />}
                                             <div className="min-w-0 flex-1">
                                                 <p className="font-serif text-sm font-semibold">{label}</p>
                                                 {objective.type === "collect" && objective.mode === "inventory" && objective.consumeOnClaim && (
@@ -105,6 +104,7 @@ export const MissionDetail = ({ character, mission: selected, claim, accept, isC
                                     );
                                 })}
                             </ul>
+                            {step.rewards && <MissionRewardGroup character={character} title={`Al completar el paso ${index + 1}`} rewards={step.rewards} received={progress?.rewardDelivery?.rewardedStepIds?.includes(step.id)} compact />}
                         </div>
                     );
                 })}
@@ -113,55 +113,12 @@ export const MissionDetail = ({ character, mission: selected, claim, accept, isC
 
             <div className="mt-auto">
                 <MissionDivider />
-                <div className="my-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
-                    <h4 className="font-serif text-lg font-semibold text-[#f5d28a]"><span aria-hidden="true" className="mr-2 text-sm">◇</span>Recompensas</h4>
-                    <ul className="flex flex-wrap items-center gap-4 text-sm tabular-nums">
-                        {selected.rewards.map((reward, index) => {
-                            if (reward.type === "exp") {
-                                return (
-                                    <li key={index} className="flex items-center">
-                                        <MiniTooltip
-                                            text={`Experiencia a recibir: ${reward.amount.toLocaleString("es-AR")}`}
-                                            className="items-center gap-1.5"
-                                        >
-                                            <img src="/utils/exp-icon.png" alt="EXP" className="size-4 shrink-0 object-contain" />
-                                            <span>{formatExperienceReward(reward.amount, expNextLv)}</span>
-                                        </MiniTooltip>
-                                    </li>
-                                );
-                            }
-                            if (reward.type === "yang") {
-                                return (
-                                    <li key={index} className="flex items-center gap-1.5">
-                                        <img src="/utils/yang-icon.png" alt="Yang" className="size-4 shrink-0 object-contain" />
-                                        <span>{reward.amount.toLocaleString("es-AR")}</span>
-                                    </li>
-                                );
-                            }
-                            return null;
-                        })}
-                    </ul>
+                <h4 className="my-1.5 font-serif text-lg font-semibold text-[#f5d28a]"><span aria-hidden="true" className="mr-2 text-sm">◇</span>Recompensas</h4>
+                <div className="custom-scrollbar max-h-[17rem] space-y-2 overflow-y-auto pr-1">
+                    <MissionRewardGroup character={character} title="Al aceptar la misión" rewards={acceptRewards} received={progress?.rewardDelivery?.acceptRewardsGranted} />
+                    <MissionRewardGroup character={character} title="Al reclamar la misión" rewards={finalRewards} received={progress?.rewardDelivery?.finalRewardsClaimed || selected.status === "reward_claimed"} />
+                    {acceptRewards.length === 0 && finalRewards.length === 0 && <p className="text-xs text-stone-300">{selected.steps.some(step => step.rewards?.length) ? "Las recompensas se entregan al completar los pasos indicados." : "Esta misión no tiene recompensas configuradas."}</p>}
                 </div>
-                {itemRewards.length > 0 && (
-                    <ul key={selected.id} className="mt-2 flex flex-wrap gap-3 text-sm">
-                        {itemRewards.map(({ item }, index) => (
-                            <li
-                                key={index}
-                                className="shrink-0 bg-[url('/game/inventory/bg_item.png')] bg-repeat"
-                                style={{
-                                    width: item.size.cols * INVENTORY_SLOT_SIZE,
-                                    height: REWARD_SLOT_ROWS * INVENTORY_SLOT_SIZE,
-                                }}
-                            >
-                                <InventoryItemTooltip item={item} character={character}>
-                                    <div style={{ height: Math.min(item.size.rows, REWARD_SLOT_ROWS) * INVENTORY_SLOT_SIZE }}>
-                                        <InventoryItemVisual item={item} />
-                                    </div>
-                                </InventoryItemTooltip>
-                            </li>
-                        ))}
-                    </ul>
-                )}
                 {((claim && selected.status === "ready_to_claim" && selected.progress?.attemptId) || (accept && selected.status === "available")) && (
                     <div className="mt-4 flex justify-center">
                         <button

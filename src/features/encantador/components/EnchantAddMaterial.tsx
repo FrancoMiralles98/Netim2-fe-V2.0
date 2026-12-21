@@ -1,4 +1,5 @@
 import type { EquipType } from "netim2-shared";
+import { IdItem } from "netim2-shared";
 import { useCharacterSession } from "../../characterSession/hooks/useCharacterSession";
 import { getEnchantAddition, type EnchantAdditionGroup } from "../utils/enchant-addition";
 import { EnchantMaterialOffering } from "./EnchantMaterialOffering";
@@ -24,5 +25,5 @@ export const EnchantAddMaterial = ({ item, group, isPending, onAdd }: {
         entry.idItem === material.idItem && entry.type === "utility" ? entry.cantidad : 0
     ), 0) ?? 0;
 
-    return <EnchantMaterialOffering material={material} owned={owned} isPending={isPending} label="Añadir bonus" chance={actions.additionSuccessChance} onAction={onAdd} />;
+    return <EnchantMaterialOffering material={material} owned={owned} isPending={isPending} tutorialTarget={group === "explicit" && material.idItem === IdItem.FUERZA_VERDE ? "enchant-add-action" : undefined} label="Añadir bonus" chance={actions.additionSuccessChance} onAction={onAdd} />;
 };

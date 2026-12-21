@@ -1,5 +1,6 @@
 import type { CharacterSession, NpcShopId } from "netim2-shared";
-import { tiendas } from "./tiendas.config";
+import { SHOP_MISSION_OWNERS, tiendas } from "./tiendas.config";
+import { NpcMissionsButton } from "../game/components/missions/NpcMissionsButton";
 import { Inventory } from "../inventory/Inventory";
 import { VentaRapida } from "./components/VentaRapida";
 import { useShopItems } from "./hooks/useShopItems";
@@ -17,6 +18,7 @@ interface TiendaProps {
 }
 
 const TiendaPanel = ({ character, tipo }: TiendaProps) => {
+    const missionOwner = tipo in SHOP_MISSION_OWNERS ? SHOP_MISSION_OWNERS[tipo as keyof typeof SHOP_MISSION_OWNERS] : undefined;
     const { items, isLoading, error, retry } = useShopItems(tipo);
     const [selectedOffer, setSelectedOffer] = useState<ShopItemOffer | null>(null);
     const { buy, isPending: isBuying } = useShopPurchase(tipo);
@@ -57,6 +59,7 @@ const TiendaPanel = ({ character, tipo }: TiendaProps) => {
                     className="absolute top-[9%] left-[1.5%] h-[48%] w-[29%] object-contain"
                 />
                 <VentaRapida activada={quickSale} isPending={isSelling || isBuying} selectedCount={sale.entries.length} total={sale.total} onSell={() => { void sellSelection(); }} onChange={active => { setQuickSale(active); setSaleQuantities({}); }} />
+                {missionOwner && <NpcMissionsButton character={character} owner={missionOwner} npcName={tiendas[tipo].nombre} disabled={isSelling || isBuying} />}
                 <ShopCatalog key={tipo} shopId={tipo} offers={items} character={character}
                     isLoading={isLoading} error={error} onRetry={retry} onSelect={setSelectedOffer} />
                 {selectedOffer && <ShopPurchasePanel key={`${selectedOffer.idItem}:${selectedOffer.upgradeLv ?? 0}`} offer={selectedOffer} isPending={isBuying} onBuy={quantity => buy(selectedOffer, quantity)} />}

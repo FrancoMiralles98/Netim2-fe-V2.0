@@ -35,6 +35,7 @@ export const ShopCatalog = ({ shopId, offers, character, isLoading, error, onRet
             <div className="shop-catalog__filters" role="group" aria-label="Filtrar por tipo de ítem">
                 {filters.map(option => (
                     <button key={option.id} type="button" className="shop-catalog__filter"
+                        data-tutorial-reveal-item={option.id === "all" && activeFilter !== "all" ? offers.filter(offer => !filtered.includes(offer)).map(offer => offer.idItem).join(" ") : undefined}
                         aria-pressed={activeFilter === option.id} aria-controls={panelId}
                         onClick={() => { setFilter(option.id); setPage(0); }}>
                         {option.label}
@@ -67,7 +68,7 @@ export const ShopCatalog = ({ shopId, offers, character, isLoading, error, onRet
                                         <p className="mt-1 text-[11px] text-[#bbaa8b]">Máximo por compra: {formatter.format(offer.maxQuantity)}</p>
                                     </div>
                                 }>
-                                    <button type="button" aria-label={`Seleccionar ${offer.item.name}`} onClick={() => onSelect(offer)} className="block h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-200">
+                                    <button type="button" data-tutorial-target={`shop-item-${offer.idItem}`} aria-label={`Seleccionar ${offer.item.name}`} onClick={() => onSelect(offer)} className="block h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-200">
                                         <InventoryItemVisual item={offer.item} />
                                     </button>
                                 </InventoryItemTooltip>
@@ -89,9 +90,11 @@ export const ShopCatalog = ({ shopId, offers, character, isLoading, error, onRet
             {pages.length > 1 && !isLoading && error === null && (
                 <nav className="shop-catalog__pages" aria-label="Páginas del catálogo">
                     <button type="button" disabled={currentPage === 0} aria-label="Página anterior"
+                        data-tutorial-reveal-item={pages.slice(0, currentPage).flatMap(page => page.map(({ offer }) => offer.idItem)).join(" ")}
                         onClick={() => setPage(currentPage - 1)}>‹</button>
                     <span aria-live="polite">{currentPage + 1} / {pages.length}</span>
                     <button type="button" disabled={currentPage === pages.length - 1} aria-label="Página siguiente"
+                        data-tutorial-reveal-item={pages.slice(currentPage + 1).flatMap(page => page.map(({ offer }) => offer.idItem)).join(" ")}
                         onClick={() => setPage(currentPage + 1)}>›</button>
                 </nav>
             )}

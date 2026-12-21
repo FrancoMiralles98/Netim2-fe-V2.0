@@ -6,6 +6,8 @@ const actionLabels: Record<MissionAction["event"], string> = {
     speciality_selected: "Elegí una especialidad",
     skill_upgraded: "Mejorá una habilidad",
     item_equipped: "Equipá un ítem",
+    character_healed: "Recuperá vida",
+    item_purchased: "Comprá un ítem",
     equipment_upgraded: "Mejorá un equipo",
     equipment_bonus_added: "Agregá un bonus a un equipo",
     equipment_bonus_changed: "Cambiá un bonus de un equipo",

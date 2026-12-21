@@ -9,6 +9,7 @@ interface ButtonReinoProps {
     pressed?: boolean;
     cornerContent?: ReactNode;
     tutorialMission?: boolean;
+    tutorialTarget?: string;
 }
 
 const HOVER_CLASS_NAME_BY_REINO = {
@@ -17,7 +18,7 @@ const HOVER_CLASS_NAME_BY_REINO = {
     chunjo: "hover:brightness-105 hover:saturate-110 hover:contrast-105",
 } satisfies Record<ReinosNames, string>;
 
-export const ButtonReino = ({ reino, texto, onClick, pressed, cornerContent, tutorialMission = false }: ButtonReinoProps) => {
+export const ButtonReino = ({ reino, texto, onClick, pressed, cornerContent, tutorialMission = false, tutorialTarget }: ButtonReinoProps) => {
     const Element = onClick ? "button" : "div";
 
     const CssForReino: Record<ReinosNames, string> = {
@@ -32,6 +33,7 @@ export const ButtonReino = ({ reino, texto, onClick, pressed, cornerContent, tut
             onClick={onClick}
             aria-pressed={onClick ? pressed : undefined}
             data-mission-tutorial={tutorialMission || undefined}
+            data-tutorial-target={tutorialTarget}
             className={`relative inline-block ${onClick ? "cursor-pointer" : ""}`}
         >
             <span className={`mission-button-surface relative block ${onClick ? "" : "grayscale"}`}>

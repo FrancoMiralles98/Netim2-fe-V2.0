@@ -30,11 +30,11 @@ export const DamageScalingDetails = ({ scaling }: { scaling: SkillDamage['escala
     </div>;
 };
 
-export const ScalingTooltip = ({ rows, title }: { rows: ScalingRow[]; title: string }) => {
+export const ScalingTooltip = ({ rows, title, tutorialTarget }: { rows: ScalingRow[]; title: string; tutorialTarget?: string }) => {
     const anchor = useRef<HTMLButtonElement>(null);
     const id = useId();
     const [open, setOpen] = useState(false);
-    return <><button type="button" ref={anchor} aria-describedby={open ? id : undefined}
+    return <><button type="button" ref={anchor} data-tutorial-target={tutorialTarget} aria-describedby={open ? id : undefined}
         onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
         onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}
         className="inline-flex shrink-0 cursor-help items-center rounded border border-amber-200/40 bg-amber-200/10 px-2 py-1 text-xs text-amber-200 hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-amber-200">Escalado</button>
@@ -49,5 +49,5 @@ export const ScalingTooltip = ({ rows, title }: { rows: ScalingRow[]; title: str
 };
 
 export const DamageScalingTooltip = ({ scaling }: { scaling: SkillDamage['escalado'] }) => (
-    <ScalingTooltip rows={getDamageScalingRows(scaling)} title="Escalado del daño base" />
+    <ScalingTooltip rows={getDamageScalingRows(scaling)} title="Escalado del daño base" tutorialTarget="skill-damage-scaling" />
 );

@@ -1,4 +1,5 @@
 import type { EquipType } from "netim2-shared";
+import { IdItem } from "netim2-shared";
 import { useCharacterSession } from "../../characterSession/hooks/useCharacterSession";
 import { EnchantMaterialOffering } from "./EnchantMaterialOffering";
 import { getEnchantChange, type EnchantChangeGroup } from "../utils/enchant-change";
@@ -22,5 +23,5 @@ export const EnchantChangeMaterial = ({ item, group, isPending, onChange }: {
         entry.idItem === material.idItem && entry.type === "utility" ? entry.cantidad : 0
     ), 0) ?? 0;
 
-    return <EnchantMaterialOffering material={material} owned={owned} isPending={isPending} label="Cambiar bonus" chance={100} onAction={onChange} />;
+    return <EnchantMaterialOffering material={material} owned={owned} isPending={isPending} tutorialTarget={group === "explicit" && material.idItem === IdItem.MAGIA_VERDE ? "enchant-change-action" : undefined} label="Cambiar bonus" chance={100} onAction={onChange} />;
 };

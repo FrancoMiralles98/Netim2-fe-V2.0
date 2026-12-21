@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
-import type { MissionJournalProps } from "../game/components/missions/MissionJournalView";
+import type { CharacterSession } from "netim2-shared";
 import { CapitanMissions } from "./CapitanMissions";
+import { CapitanAttributeReset } from "./CapitanAttributeReset";
+import { CapitanSpecialityReset } from "./CapitanSpecialityReset";
 import "./capitan.css";
 
 const sections = [
@@ -9,7 +11,7 @@ const sections = [
     { id: "speciality", label: "Restablecer especialidad" },
 ] as const;
 
-export const Capitan = ({ character }: MissionJournalProps) => {
+export const Capitan = ({ character }: { character: CharacterSession }) => {
     const [activeSection, setActiveSection] = useState<typeof sections[number]["id"]>("missions");
     const panelId = useId();
 
@@ -49,8 +51,12 @@ export const Capitan = ({ character }: MissionJournalProps) => {
                     <div id={`${panelId}-missions`} hidden={activeSection !== "missions"} className="h-full">
                         <CapitanMissions character={character} />
                     </div>
-                    <section id={`${panelId}-attributes`} aria-label="Restablecer atributos" hidden={activeSection !== "attributes"} className="h-full" />
-                    <section id={`${panelId}-speciality`} aria-label="Restablecer especialidad" hidden={activeSection !== "speciality"} className="h-full" />
+                    <section id={`${panelId}-attributes`} aria-label="Restablecer atributos" hidden={activeSection !== "attributes"} className="h-full">
+                        {activeSection === "attributes" && <CapitanAttributeReset character={character} />}
+                    </section>
+                    <section id={`${panelId}-speciality`} aria-label="Restablecer especialidad" hidden={activeSection !== "speciality"} className="h-full">
+                        {activeSection === "speciality" && <CapitanSpecialityReset character={character} />}
+                    </section>
                 </div>
             </div>
         </div>

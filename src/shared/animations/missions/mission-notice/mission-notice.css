@@ -44,7 +44,8 @@
     box-shadow: inset 0 0 7px #ffe3a077, 0 0 8px #f1c76b77;
     animation: mission-tutorial-glow 1.8s ease-in-out infinite;
 }
-[data-mission-tutorial="true"] > .mission-button-surface > img {
+[data-mission-tutorial="true"] > .mission-button-surface > img,
+[data-mission-tutorial="true"] > svg.mission-button-surface {
     animation: mission-tutorial-color 1.8s ease-in-out infinite;
 }
 @keyframes mission-tutorial-glow {
@@ -55,8 +56,15 @@
     0%, 100% { filter: brightness(1) saturate(1); }
     50% { filter: brightness(1.55) saturate(1.6) drop-shadow(0 0 4px #ffe1a088); }
 }
+.mission-claim-text-pulse { animation: mission-claim-text-glow 1.8s ease-in-out infinite; }
+@keyframes mission-claim-text-glow {
+    0%, 100% { color: #f5e1b5; text-shadow: 0 2px 3px #000; }
+    50% { color: #fff0bd; text-shadow: 0 2px 3px #000, 0 0 7px #f5cf83, 0 0 14px #dca44799; }
+}
 @media (prefers-reduced-motion: reduce) {
+    .mission-claim-text-pulse { animation: none; color: #fff0bd; text-shadow: 0 2px 3px #000, 0 0 5px #f5cf8380; }
     .mission-pamphlet-glint::before { animation: none; transform: translate(-50%, -50%) rotate(25deg); }
     .mission-tutorial-pulse { animation: none; opacity: .5; }
-    [data-mission-tutorial="true"] > .mission-button-surface > img { animation: none; filter: brightness(1.15) saturate(1.15); }
+    [data-mission-tutorial="true"] > .mission-button-surface > img,
+    [data-mission-tutorial="true"] > svg.mission-button-surface { animation: none; filter: brightness(1.15) saturate(1.15); }
 }

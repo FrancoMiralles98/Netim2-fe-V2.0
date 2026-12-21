@@ -1,0 +1,15 @@
+.capitan-attribute-reset { position: relative; isolation: isolate; width: 100%; height: 100%; min-height: 0; }
+.capitan-reset-instruction { position: absolute; top: 5%; left: 5%; z-index: 2; width: 90%; margin: 0; color: #e6cc94; font-family: var(--font-metin); font-size: 15px; text-align: center; text-shadow: 0 1px 3px #000; }
+.capitan-attribute-essences { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.capitan-reset-attribute { position: absolute; top: 25%; z-index: 2; display: flex; width: 80px; height: 80px; align-items: center; justify-content: center; transform: translate(-50%, -50%); }
+.capitan-reset-attribute:hover, .capitan-reset-attribute:focus-within { z-index: 5; }
+.capitan-reset-attribute > div > img { transition: filter .2s ease; }
+.capitan-reset-attribute > [role="button"] { cursor: pointer; }
+.capitan-reset-attribute > [aria-disabled="true"] { cursor: wait; }
+.capitan-reset-attribute:hover > div > img, .capitan-reset-attribute:focus-within > div > img { filter: brightness(1.25) drop-shadow(0 0 7px var(--essence-color)); }
+.capitan-reset-attribute > p { position: absolute; top: 100%; left: 50%; margin-top: 5px; transform: translateX(-50%); color: var(--essence-color); font-family: var(--font-metin); font-size: 12px; text-shadow: 0 1px 3px #000; white-space: nowrap; }
+.capitan-reset-medallion { position: absolute; top: 78%; left: 50%; z-index: 2; width: 30%; max-width: 180px; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.capitan-reset-medallion > img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 8px #000c); }
+.capitan-reset-medallion-halo { position: absolute; inset: 9%; border-radius: 50%; background: conic-gradient(from 180deg, #fb718566, #a78bfa66, #e879f966, #34d39966, #fb718566); filter: blur(14px); opacity: .4; animation: capitan-medallion-glow 1.8s ease-in-out infinite; }
+@keyframes capitan-medallion-glow { 0%, 100% { opacity: .28; } 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .capitan-reset-medallion-halo { animation: none; } }

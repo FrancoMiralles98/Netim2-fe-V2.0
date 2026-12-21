@@ -10,8 +10,12 @@ const missionStatusLabels: Record<MissionListEntry["status"], string> = {
     reward_claimed: "Reclamada",
 };
 
-export const MissionStatusBadge = ({ status }: { status: MissionListEntry["status"] }) => (
-    <span className="inline-block rounded-full border border-sky-300/35 bg-[#102a3a] px-2 py-0.5 text-xs text-sky-200">
+const missionCategoryLabels: Record<MissionListEntry["category"], string> = {
+    main: "Principal", side: "Secundaria", tutorial: "Tutorial",
+};
+
+export const MissionStatusBadge = ({ status, category }: Pick<MissionListEntry, "status" | "category">) => (
+    <span data-mission-category={category} className="mission-status-badge inline-block rounded-full border px-2 py-0.5 text-xs">
         {missionStatusLabels[status]}
     </span>
 );
@@ -24,6 +28,7 @@ interface MissionCardProps {
 export const MissionCard = ({ mission, isSelected, onSelect }: MissionCardProps) => (
     <button
         type="button"
+        data-mission-category={mission.category}
         aria-pressed={isSelected}
         onClick={onSelect}
         className={`mission-card group/mission flex w-full cursor-pointer items-center gap-2 rounded border p-2 text-left ${isSelected
@@ -43,8 +48,8 @@ export const MissionCard = ({ mission, isSelected, onSelect }: MissionCardProps)
             />
         </span>
         <span className="min-w-0 space-y-1">
-            <span className="block font-serif text-sm font-semibold sm:text-base">{mission.name}</span>
-            <MissionStatusBadge status={mission.status} />
+            <span className="block font-serif text-sm font-semibold sm:text-base"><span className="mission-card-category">[{missionCategoryLabels[mission.category]}]</span> {mission.name}</span>
+            <MissionStatusBadge status={mission.status} category={mission.category} />
         </span>
     </button>
 );

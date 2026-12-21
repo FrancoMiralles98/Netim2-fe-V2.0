@@ -36,45 +36,56 @@ import { applyShopSaleResponseToCharacter } from "./utils/apply-shop-sale-respon
 import type { AcceptMissionResponse, MissionListResponse } from "netim2-shared";
 import { applyMissionAcceptToCharacter, applyMissionListToCharacter } from "./utils/apply-mission-response";
 import { applyOnboardingToCharacter } from "./utils/apply-onboarding-response";
+import type { ResetCharacterAttributeResponse } from "netim2-shared";
+import { applyAttributeResetResponseToCharacter } from "./utils/apply-attribute-reset-response";
+import type { ResetCharacterSpecialityResponse } from "netim2-shared";
+import { applySpecialityResetResponseToCharacter } from "./utils/apply-speciality-reset-response";
+import { applyCharacterActionResponse, applyMissionRewardUpdatesToCharacter } from "./utils/apply-mission-reward-updates";
 
 export const CharacterSessionProvider = ({ children }: { children: ReactNode }) => {
-
     const [character, setCharacter] = useState<CharacterSession | null>(null)
+    const applySpecialityResetResponse = useCallback((characterId: string, response: ResetCharacterSpecialityResponse) => {
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applySpecialityResetResponseToCharacter) : current);
+    }, []);
+    const applyAttributeResetResponse = useCallback((characterId: string, response: ResetCharacterAttributeResponse) => {
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyAttributeResetResponseToCharacter) : current);
+    }, []);
+
     const applyOnboardingResponse = useCallback((characterId: string, response: Pick<CharacterSession, "beginning">) => {
         setCharacter(current => applyOnboardingToCharacter(current, characterId, response));
     }, []);
     const applyStoneSlotsResponse = useCallback((characterId: string, response: RerollStoneSlotsResponse) => {
-        setCharacter(current => current?.id === characterId ? applyStoneSlotsResponseToCharacter(current, response) : current);
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyStoneSlotsResponseToCharacter) : current);
     }, []);
     const applyEnchantResponse = useCallback((characterId: string, response: EnchantItemResponse) => {
-        setCharacter(current => current?.id === characterId ? applyEnchantResponseToCharacter(current, response) : current);
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyEnchantResponseToCharacter) : current);
     }, []);
     const applyStoneCleaningResponse = useCallback((characterId: string, response: CleanStonesResponse) => {
-        setCharacter(current => current?.id === characterId ? applyStoneCleaningResponseToCharacter(current, response) : current);
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyStoneCleaningResponseToCharacter) : current);
     }, []);
     const applyStoneExtractionResponse = useCallback((characterId: string, response: ExtractStoneResponse) => {
-        setCharacter(current => current?.id === characterId ? applyStoneExtractionResponseToCharacter(current, response) : current);
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyStoneExtractionResponseToCharacter) : current);
     }, []);
     const applyStoneInsertionResponse = useCallback((characterId: string, response: InsertStoneResponse) => {
-        setCharacter(current => current?.id === characterId ? applyStoneInsertionResponseToCharacter(current, response) : current);
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyStoneInsertionResponseToCharacter) : current);
     }, []);
     const applyForgeUpgradeResponse = useCallback((characterId: string, response: UpgradeForgeItemResponse) => {
-        setCharacter(current => current?.id === characterId ? applyForgeResponseToCharacter(current, response) : current);
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyForgeResponseToCharacter) : current);
     }, []);
     const applyShopSaleResponse = useCallback((characterId: string, response: SellShopItemResponse) => {
-        setCharacter(current => current?.id === characterId ? applyShopSaleResponseToCharacter(current, response) : current);
+        setCharacter(current => current?.id === characterId ? applyCharacterActionResponse(current, response, applyShopSaleResponseToCharacter) : current);
     }, []);
     const applyShopPurchaseResponse = useCallback((characterId: string, response: BuyShopItemResponse) => {
-        setCharacter(current => current?.id === characterId ? {
+        setCharacter(current => current?.id === characterId ? applyMissionRewardUpdatesToCharacter({
             ...applySplitInventoryResponseToCharacter(current, response),
             yang: response.yang,
-        } : current);
+        }, response) : current);
     }, []);
     const [historyRewardClaims, setHistoryRewardClaims] = useState<Record<string, ClaimHistoryRewardsResponse>>({});
 
     const applyHistoryRewardsClaimResponse = useCallback((characterId: string, response: ClaimCharacterHistoryRewardsResponse) => {
         setCharacter(current => current?.id === characterId
-            ? applySplitInventoryResponseToCharacter(current, response)
+            ? applyCharacterActionResponse(current, response, applySplitInventoryResponseToCharacter)
             : current);
         setHistoryRewardClaims(current => ({
             ...current,
@@ -108,7 +119,7 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
         setCharacter(current => {
             if (!current || current.id !== characterId) return current;
             const changes = new Map(response.updatedItems.map(item => [item.id, item]));
-            return { ...current, puntos_habilidad: response.puntos_habilidad,
+            return applyMissionRewardUpdatesToCharacter({ ...current, puntos_habilidad: response.puntos_habilidad,
                 hab: current.hab.map(skill => skill.id === response.skill.id ? response.skill : skill),
                 inventario: current.inventario.flatMap(item => {
                     const change = changes.get(item.id);
@@ -116,7 +127,7 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
                     if (change.cantidad === undefined || change.cantidad <= 0) return [];
                     return [item.type === "utility" ? { ...item, cantidad: change.cantidad } : item];
                 }),
-            };
+            }, response);
         });
     }, []);
     const [gameConfig, setGameConfig] = useState<GameConfigResponse | null>(null)
@@ -229,76 +240,76 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
 
     const applyEquipmentResponse = useCallback((characterId: string, response: EquipItemResponse) => {
         setCharacter((current) => current?.id === characterId
-            ? applyEquipmentToCharacter(current, response)
+            ? applyCharacterActionResponse(current, response, applyEquipmentToCharacter)
             : current);
     }, []);
 
     const applyUnequipmentResponse = useCallback((characterId: string, response: UnequipItemResponse) => {
         setCharacter((current) => current?.id === characterId
-            ? applyUnequipmentToCharacter(current, response)
+            ? applyCharacterActionResponse(current, response, applyUnequipmentToCharacter)
             : current);
     }, []);
 
     const applyEquipmentSlotPurchaseResponse = useCallback((characterId: string, response: BuyEquipmentSlotResponse) => {
         setCharacter((current) => current?.id === characterId
-            ? {
+            ? applyMissionRewardUpdatesToCharacter({
                 ...current,
                 equipo_options: { ...response.equipo_options },
                 ...(response.currency === 'yang' ? { yang: response.yang } : {}),
-            }
+            }, response)
             : current);
     }, []);
 
     const applyEquipmentSelectionResponse = useCallback((characterId: string, response: SelectEquipmentResponse) => {
         setCharacter((current) => current?.id === characterId
-            ? {
+            ? applyMissionRewardUpdatesToCharacter({
                 ...current,
                 equipo_selected: response.equipo_selected,
                 stats: response.stats,
                 atributos: response.attributes,
                 type_weapon: response.type_weapon,
-            }
+            }, response)
             : current);
     }, []);
 
     const applyAttributeIncreaseResponse = useCallback((characterId: string, response: IncreaseCharacterAttributeResponse) => {
         setCharacter((current) => current?.id === characterId
-            ? {
+            ? applyMissionRewardUpdatesToCharacter({
                 ...current,
                 stats: response.stats,
                 atributos: response.attributes,
                 puntos_atributos: response.puntos_atributos,
-            }
+            }, response)
             : current);
     }, []);
 
     const applySpecialitySelectionResponse = useCallback((characterId: string, response: SelectCharacterSpecialityResponse) => {
         setCharacter(current => current?.id === characterId
-            ? applySpecialitySelectionToCharacter(current, response)
+            ? applyCharacterActionResponse(current, response, applySpecialitySelectionToCharacter)
             : current);
     }, []);
 
     const applyPotionUseResponse = useCallback((characterId: string, response: UsePotionResponse | UseReservePotionResponse | QuickHealResponse) => {
         setCharacter((current) => current?.id === characterId
-            ? applyPotionUseResponseToCharacter(current, response)
+            ? applyCharacterActionResponse(current, response, applyPotionUseResponseToCharacter)
             : current);
     }, []);
 
     const applyBuffResponse = useCallback((characterId: string, response: ApplyBuffResponse) => {
         setCharacter((current) => current?.id === characterId
-            ? applyBuffResponseToCharacter(current, response)
+            ? applyCharacterActionResponse(current, response, applyBuffResponseToCharacter)
             : current);
     }, []);
 
     const applyFightResultResponse = useCallback((characterId: string, response: CharacterFightResultResponse) => {
         setCharacter(current => current?.id === characterId
-            ? { ...current, ...response.character }
+            ? applyMissionRewardUpdatesToCharacter({ ...current, ...response.character }, response)
             : current);
     }, []);
 
     const applyChestResponse = useCallback((characterId: string, response: OpenChestResponse) => {
         setCharacter(current => current?.id === characterId
-            ? applyChestResponseToCharacter(current, response)
+            ? applyCharacterActionResponse(current, response, applyChestResponseToCharacter)
             : current);
     }, []);
 
@@ -387,6 +398,8 @@ export const CharacterSessionProvider = ({ children }: { children: ReactNode }) 
             applyEquipmentSlotPurchaseResponse,
             applyEquipmentSelectionResponse,
             applyAttributeIncreaseResponse,
+            applyAttributeResetResponse,
+            applySpecialityResetResponse,
             applySpecialitySelectionResponse,
             applySkillUpgradeResponse,
             applyPotionUseResponse,

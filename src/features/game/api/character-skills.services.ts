@@ -3,6 +3,12 @@ import { http } from "../../../api/http";
 import type { ApiResponse } from "../../../api/types/api-response.type";
 import { CHARACTER_SKILLS_ROUTES } from "./character-skills.routes";
 import type { UpgradeCharacterSkillRequest, UpgradeCharacterSkillResponse } from "netim2-shared";
+import type { ResetCharacterSpecialityRequest, ResetCharacterSpecialityResponse } from "netim2-shared";
+
+export const resetCharacterSpecialityRequest = async (characterId: string, body: ResetCharacterSpecialityRequest): Promise<ResetCharacterSpecialityResponse> => {
+    const response = await http.post<ApiResponse<ResetCharacterSpecialityResponse>>(CHARACTER_SKILLS_ROUTES.resetSpeciality(characterId), body);
+    return response.data.data;
+};
 
 export const upgradeCharacterSkillRequest = async (characterId: string, body: UpgradeCharacterSkillRequest): Promise<UpgradeCharacterSkillResponse> => {
     const response = await http.post<ApiResponse<UpgradeCharacterSkillResponse>>(CHARACTER_SKILLS_ROUTES.upgrade(characterId), body);

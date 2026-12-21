@@ -33,6 +33,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
             confirmText: props.acceptText ?? 'Aceptar',
             title: props.title,
             sub_title: props.subTitle,
+            tutorialTarget: props.tutorialTarget,
         })
     }, []);
 
@@ -141,6 +142,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
                     onAccept={handleAcceptAction}
                     onCancel={closeModal}
                     acceptText={modalState.confirmText!}
+                    tutorialTarget={modalState.tutorialTarget}
                     cancelText={modalState.cancelText!}
                 />
             )}

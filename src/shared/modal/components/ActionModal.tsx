@@ -7,7 +7,8 @@ export const ActionModal = ({
     title,
     subTitle,
     onAccept,
-    onCancel
+    onCancel,
+    tutorialTarget
 }: ActionModalProps) => {
     return (
         <div className="fixed select-none inset-0 z-[9999]  flex justify-center ">
@@ -23,7 +24,7 @@ export const ActionModal = ({
                             <div className='relative cursor-pointer'>
                                 <NetimButton text={cancelText!} onClickButtom={onCancel!} />
                             </div>
-                            <div className='relative cursor-pointer'>
+                            <div data-tutorial-target={tutorialTarget} className='relative cursor-pointer'>
                                 <NetimButton text={acceptText!} onClickButtom={onAccept} />
                             </div>
                         </div>

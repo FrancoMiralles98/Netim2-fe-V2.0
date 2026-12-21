@@ -78,6 +78,7 @@ export const SpecialitySkillsPreview = ({ character, skills, criticalDamageMulti
                             <button
                                 type="button"
                                 onClick={onBack}
+                                data-tutorial-target="speciality-preview-back"
                                 className="absolute left-0 cursor-pointer border border-amber-200/60 bg-black/65 px-4 py-2 text-sm text-amber-100 transition-colors hover:bg-amber-200/15"
                             >
                                 ← Volver
@@ -92,11 +93,11 @@ export const SpecialitySkillsPreview = ({ character, skills, criticalDamageMulti
                         </h1>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-b border-amber-200/25 bg-[#17191b]/90 px-5 py-3">
+                    <div data-tutorial-target={character ? "skill-points" : undefined} className="mt-4 flex items-center justify-between border-b border-amber-200/25 bg-[#17191b]/90 px-5 py-3">
                         <p className="text-sm">Puntos disponibles: <span className="ml-2 text-xl text-amber-300">{availablePoints}</span></p>
                     </div>
 
-                    <div className="mt-4 flex justify-around gap-3">
+                    <div data-tutorial-target={character ? "skill-selection" : undefined} className="mt-4 flex justify-around gap-3">
                         {skills.map((skill) => (
                             <button
                                 key={skill.id}

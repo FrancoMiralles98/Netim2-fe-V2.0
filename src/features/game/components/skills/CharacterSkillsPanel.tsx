@@ -14,7 +14,7 @@ export const CharacterSkillsPanel = ({ character }: CharacterSkillsPanelProps) =
             return (
                 <section
                     aria-label="Especialidades bloqueadas"
-                    className="relative flex aspect-[4/3] w-[1100px] items-center justify-center justify-self-center bg-[length:100%_100%] bg-no-repeat"
+                    className="relative flex aspect-[4/3] w-[1100px] items-start justify-center justify-self-center bg-[length:100%_100%] bg-no-repeat pt-20"
                     style={{ backgroundImage: character.reino ? `url('/game/modal-${character.reino}-rectangular.png')` : undefined }}
                 >
                     <p className="max-w-md border border-amber-200/40 bg-black/65 p-5 text-center text-[#f5e1b5]">

@@ -57,15 +57,15 @@ export const ForgePreview = ({ item, preview, character, onRemove, onUpgrade, is
                 />
             </p>
         )}
-        <section className="forge-preview-details" aria-label="Requisitos y probabilidades de mejora">
-            <p className="flex items-center justify-between gap-2">
+        <section data-tutorial-target={item.type === "equip" ? "forge-preview" : undefined} className="forge-preview-details" aria-label="Requisitos y probabilidades de mejora">
+            <p data-tutorial-target="forge-cost" className="flex items-center justify-between gap-2">
                 Costo:
                 <span className={`flex items-center gap-1 ${character.yang < preview.yangCost ? "text-red-300" : "text-yellow-200"}`}>
                     {numberFormatter.format(preview.yangCost)}
                     <img src="/utils/yang-icon.png" alt="Yang" className="size-3 object-contain" />
                 </span>
             </p>
-            <div className="forge-preview-materials">
+            <div data-tutorial-target="forge-materials" className="forge-preview-materials">
                 <h3 className="shrink-0 text-[#e9cf99]">Materiales</h3>
                 {preview.materials.length === 0 ? <p className="whitespace-nowrap text-xs text-stone-300">Sin materiales necesarios.</p> : (
                     <ul className="custom-scrollbar flex h-full min-w-0 items-center gap-3 overflow-x-auto">
@@ -87,7 +87,7 @@ export const ForgePreview = ({ item, preview, character, onRemove, onUpgrade, is
             </div>
             <ForgeSuccessChance chance={preview.chances.success} />
             <ForgeDurability current={preview.durability.current} max={preview.durability.max} durabilityLossChance={preview.chances.durabilityLoss} />
-            <button type="button" className="forge-durability__upgrade disabled:cursor-wait disabled:opacity-60" disabled={isPending} onClick={onUpgrade}>Mejorar</button>
+            <button type="button" data-tutorial-target={item.type === "equip" ? "forge-upgrade" : undefined} className="forge-durability__upgrade disabled:cursor-wait disabled:opacity-60" disabled={isPending} onClick={onUpgrade}>Mejorar</button>
         </section>
     </>
 );

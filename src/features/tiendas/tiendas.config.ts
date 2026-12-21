@@ -1,4 +1,11 @@
-import type { NpcShopId } from "netim2-shared";
+import type { MissionOwner, NpcShopId } from "netim2-shared";
+
+export const SHOP_MISSION_OWNERS = {
+    general: "tienda_general",
+    weapons: "tienda_armas",
+    armors: "tienda_armaduras",
+    fishing: "pescador",
+} as const satisfies Partial<Record<NpcShopId, MissionOwner>>;
 
 export const tiendas = {
     general: { nombre: "Tienda General", icono: "/tiendas/icons/tienda-general.png" },

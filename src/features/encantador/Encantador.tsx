@@ -1,5 +1,5 @@
 import type { BonusInItem, CharacterSession, InventoryItem } from "netim2-shared";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EncantadorRarityAura, EncantadorItemLevitation } from "../../shared/animations";
 import { Inventory } from "../inventory/Inventory";
 import { InventoryItemTooltip } from "../inventory/components/InventoryItemTooltip";
@@ -13,13 +13,15 @@ import { useEnchantBonusLock, type EnchantLockMode } from "./hooks/useEnchantBon
 import { SpeechBubble } from "../../shared/speech-bubble/SpeechBubble";
 import { getEncantadorAdditionComment, getEncantadorPlacementComment, getEncantadorRarityChangeComment, getEncantadorWelcomeComment } from "./encantador-comments";
 import type { EnchantChangeGroup } from "./utils/enchant-change";
+import { NpcMissionsButton } from "../game/components/missions/NpcMissionsButton";
 import "./encantador.css";
 
 interface EncantadorProps {
     character: CharacterSession;
+    onBusyChange?: (busy: boolean) => void;
 }
 
-export const Encantador = ({ character }: EncantadorProps) => {
+export const Encantador = ({ character, onBusyChange }: EncantadorProps) => {
     const [comment, setComment] = useState<{ id: number; characterId: string; text: string } | null>(() => ({
         id: 0, characterId: character.id, text: getEncantadorWelcomeComment(),
     }));
@@ -30,6 +32,10 @@ export const Encantador = ({ character }: EncantadorProps) => {
     const { rerollItemLv, isPending: isRerollingItemLv, revealId: itemLvRevealId } = useRerollItemLv(character.id);
     const { setBonusLock, isPending: isLockingBonus } = useEnchantBonusLock(character.id);
     const isPending = isLoadingBonuses || isAddingBonus || isChangingBonus || isRerollingItemLv || isLockingBonus;
+    useEffect(() => {
+        onBusyChange?.(isPending);
+        return () => onBusyChange?.(false);
+    }, [isPending, onBusyChange]);
     const selectedItem = character.inventario.find(
         (item): item is Extract<InventoryItem, { type: "equip" }> => item.id === selection?.itemId && item.type === "equip",
     );
@@ -98,6 +104,7 @@ export const Encantador = ({ character }: EncantadorProps) => {
                     alt="Taller del encantador con su pedestal y libros de magia"
                     className="block h-auto w-full"
                 />
+                <NpcMissionsButton character={character} owner="encantador" npcName="El Encantador" disabled={isPending} />
                 {!isPending && comment?.characterId === character.id && (
                     <div className="encantador-comment">
                         <SpeechBubble key={comment.id} durationMs={10_000}>{comment.text}</SpeechBubble>

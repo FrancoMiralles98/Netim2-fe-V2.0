@@ -4,6 +4,7 @@ import { InventoryItemTooltip } from "./InventoryItemTooltip";
 import { InventoryItemVisual } from "./InventoryItemVisual";
 
 interface InventoryItemSlotProps {
+    tutorialTargets?: string;
     item: InventoryItem;
     character: Pick<CharacterSession, "lv" | "raza">;
     menuOpen: boolean;
@@ -33,11 +34,12 @@ interface InventoryItemSlotProps {
     onCloseQuantity?: () => void;
 }
 
-export const InventoryItemSlot = ({ item, character, menuOpen, suppressTooltip, selectionMode = false, saleQuantity = 0, onToggleMenu, onCloseMenu, onMove, onEquip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, splitDisabled, openBulkDisabled, quantityOpen, quantityAction, onConfirmQuantity, onCloseQuantity }: InventoryItemSlotProps) => {
+export const InventoryItemSlot = ({ item, tutorialTargets, character, menuOpen, suppressTooltip, selectionMode = false, saleQuantity = 0, onToggleMenu, onCloseMenu, onMove, onEquip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, splitDisabled, openBulkDisabled, quantityOpen, quantityAction, onConfirmQuantity, onCloseQuantity }: InventoryItemSlotProps) => {
 
     return (
         <div
             className="absolute z-10 flex items-center justify-center"
+            data-tutorial-target={tutorialTargets}
             style={{
                 top: item.position.row * INVENTORY_SLOT_SIZE,
                 left: item.position.col * INVENTORY_SLOT_SIZE,
@@ -78,6 +80,9 @@ export const InventoryItemSlot = ({ item, character, menuOpen, suppressTooltip, 
                     {item.type === "utility" && item.maxCantidad > 1 && item.cantidad > 1 && <span className="font-sans text-[16px] leading-none font-bold text-red-500 [text-shadow:0_1px_2px_#000,0_0_3px_#000]">{saleQuantity}</span>}
                 </span>}
             </InventoryItemTooltip>
+            {item.type === "equip" && item.slot > item.piedras.length && (
+                <span data-tutorial-target="goldsmith-inventory-slot-equipment" aria-hidden="true" className="pointer-events-none absolute inset-0" />
+            )}
         </div>
     );
 };

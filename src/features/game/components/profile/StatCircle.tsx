@@ -8,8 +8,10 @@ interface StatCircleProps {
     byLevel: number;
     byBonifications: number;
     showAvailablePointIcon?: boolean;
-    onIncrease: (stat: AttributesRefKeys) => void;
+    onIncrease?: (stat: AttributesRefKeys) => void;
     isIncreasePending?: boolean;
+    onSelect?: () => void;
+    isSelectPending?: boolean;
 }
 
 const STAT_CONFIG: Record<AttributesRefKeys, { image: string; pointIcon: string; textColor: string; titleColor: string; name: string }> = {
@@ -25,7 +27,7 @@ const numberFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 
 const formatEffect = (stat: AttributesRefKeys, bonus: BonusRefKeys, value: number) =>
     `+${numberFormatter.format(value)}${stat === 'VIT' && bonus === 'hp' ? '%' : ''}`;
 
-export const StatCircle = ({ stat, especialidad, byBonifications, byLevel, showAvailablePointIcon = false, onIncrease, isIncreasePending = false }: StatCircleProps) => {
+export const StatCircle = ({ stat, especialidad, byBonifications, byLevel, showAvailablePointIcon = false, onIncrease, isIncreasePending = false, onSelect, isSelectPending = false }: StatCircleProps) => {
     const { gameConfig } = useCharacterSession();
     const [isCircleHovered, setIsCircleHovered] = useState(false);
     const [isPointIconHovered, setIsPointIconHovered] = useState(false);
@@ -47,7 +49,15 @@ export const StatCircle = ({ stat, especialidad, byBonifications, byLevel, showA
     return (
         <div
             className="group relative w-[5rem] shrink-0 hover:z-50 focus-visible:z-50"
-            role="group"
+            role={onSelect ? "button" : "group"}
+            aria-disabled={onSelect ? isSelectPending : undefined}
+            onClick={onSelect ? () => { if (!isSelectPending) onSelect(); } : undefined}
+            onKeyDown={onSelect ? event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    if (!isSelectPending) onSelect();
+                }
+            } : undefined}
             tabIndex={0}
             aria-label={`${stat}: ${total}`}
             aria-describedby={hideStatTooltip ? undefined : tooltipId}
@@ -61,6 +71,7 @@ export const StatCircle = ({ stat, especialidad, byBonifications, byLevel, showA
             {showAvailablePointIcon && (
                 <button
                     type="button"
+                    data-tutorial-target={!isIncreasePending && !hasReachedCap ? `attribute-${stat}` : undefined}
                     className={`absolute -right-[6px] bottom-0 z-10 h-[24px] w-[24px] border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#e9cf99] ${hasReachedCap ? "cursor-not-allowed" : "cursor-pointer"}`}
                     title={hasReachedCap ? 'Cap máximo "Por nivel" alcanzado' : "Añadir 1 punto de atributo"}
                     aria-label={hasReachedCap ? `${name}: Cap máximo "Por nivel" alcanzado` : `Añadir 1 punto de ${name}`}
@@ -70,7 +81,7 @@ export const StatCircle = ({ stat, especialidad, byBonifications, byLevel, showA
                     onFocus={() => setIsPointIconHovered(true)}
                     onBlur={() => setIsPointIconHovered(false)}
                     onClick={() => {
-                        if (!isIncreasePending && !hasReachedCap) onIncrease(stat);
+                        if (!isIncreasePending && !hasReachedCap) onIncrease?.(stat);
                     }}
                 >
                     <img

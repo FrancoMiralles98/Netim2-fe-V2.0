@@ -1,7 +1,14 @@
-import type { CharacterRace, CharacterSession, CharacterSpeciality, GameConfigResponse } from "netim2-shared"
+import type { CharacterSession, GameConfigResponse } from "netim2-shared"
 import { http } from "../../../api/http"
 import type { ApiResponse } from "../../../api/types/api-response.type"
 import { CHARACTER_SESSION_ROUTES } from "./character-session.routes"
+
+export const completeCharacterOnboardingRequest = async (characterId: string): Promise<Pick<CharacterSession, "beginning">> => {
+    const response = await http.post<ApiResponse<Pick<CharacterSession, "beginning">>>(
+        CHARACTER_SESSION_ROUTES.completeOnboarding(characterId),
+    );
+    return response.data.data;
+};
 
 export const getCharacterSessionRequest = async (characterId: string): Promise<CharacterSession> => {
     const request = await http.get<ApiResponse<CharacterSession>>(
@@ -10,10 +17,10 @@ export const getCharacterSessionRequest = async (characterId: string): Promise<C
     return request.data.data
 }
 
-export const getGameConfigRequest = async (race: CharacterRace, speciality?: CharacterSpeciality): Promise<GameConfigResponse> => {
+export const getGameConfigRequest = async (characterId: string): Promise<GameConfigResponse> => {
     const response = await http.get<ApiResponse<GameConfigResponse>>(
         CHARACTER_SESSION_ROUTES.getGameConfig(), {
-            params: { race, ...(speciality ? { speciality } : {}) },
+            params: { characterId },
         })
 
     return response.data.data

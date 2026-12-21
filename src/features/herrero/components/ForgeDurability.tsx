@@ -27,7 +27,7 @@ export const ForgeDurability = ({ current, max, durabilityLossChance }: ForgeDur
     const visibleCracks = state === 3 ? [] : cracks.slice(0, state === 2 ? 3 : state === 1 ? 5 : 8);
 
     return (
-        <section className="forge-durability" data-durability={state} aria-label="Durabilidad de forja">
+        <section data-tutorial-target="forge-durability" className="forge-durability" data-durability={state} aria-label="Durabilidad de forja">
             <div className="forge-durability__heading">
                 <h3>Durabilidad</h3>
                 <button

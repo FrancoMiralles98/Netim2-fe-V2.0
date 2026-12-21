@@ -138,6 +138,7 @@ export const Explorar = ({ reino, onFight, isStartingFight }: ExplorarProps) => 
                                     <ExploreZoneDetails name={destination.name} zone={zone} />
                                     <button
                                         type="button"
+                                        data-tutorial-target={destination.id === "city1" ? "travel-city1" : undefined}
                                         onClick={() => void travel()}
                                         disabled={isTraveling}
                                         className="mt-4 w-full cursor-pointer rounded border border-[#b18853] bg-[#20160f] px-3 py-2 font-metin text-sm text-amber-100 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-amber-200 disabled:cursor-wait disabled:opacity-60"

@@ -23,11 +23,13 @@ export const SpecialitySelection = ({ character }: SpecialitySelectionProps) => 
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [preview, setPreview] = useState<{ speciality: CharacterSpeciality; skills: SkillType[]; criticalDamageMultiplier: number } | null>(null);
     const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+    const [previewedSpecialities, setPreviewedSpecialities] = useState<readonly CharacterSpeciality[]>([]);
     const { gameConfig } = useCharacterSession();
     const modal = useModal();
     const { selectSpeciality, isPending: isSelecting } = useSpecialityActions(character);
     const specializations = SPECIALITIES_BY_RACE[raza];
     const selected = specializations[selectedIndex];
+    const hasPreviewed = previewedSpecialities.includes(selected.icon);
     const skillIds = gameConfig?.character.idSkillsSpeciality.find(
         (entry) => entry.specialidad === selected.icon,
     )?.idSkills ?? [];
@@ -38,6 +40,7 @@ export const SpecialitySelection = ({ character }: SpecialitySelectionProps) => 
         setIsPreviewLoading(true);
         try {
             const response = await getCharacterSpecialitySkillsRequest(character.id, { speciality: selected.icon });
+            setPreviewedSpecialities(current => current.includes(selected.icon) ? current : [...current, selected.icon]);
             setPreview({
                 speciality: selected.icon,
                 skills: response.skills,
@@ -82,7 +85,7 @@ export const SpecialitySelection = ({ character }: SpecialitySelectionProps) => 
                         <h1 className="text-[23px] font-semibold uppercase leading-tight">Elige tu especialidad</h1>
                     </header>
 
-                    <div className="flex flex-col gap-3">
+                    <div data-tutorial-target="speciality-options" className="flex flex-col gap-3">
                         {specializations.map((specialization, index) => (
                             <button
                                 key={specialization.icon}
@@ -150,6 +153,7 @@ export const SpecialitySelection = ({ character }: SpecialitySelectionProps) => 
                             <button
                                 type="button"
                                 onClick={() => { void selectSpeciality(selected.icon); }}
+                                data-tutorial-target={hasPreviewed ? "speciality-choose" : undefined}
                                 disabled={isSelecting || isPreviewLoading}
                                 className="min-w-[130px] cursor-pointer border border-amber-200/70 bg-black/65 px-4 py-2 text-[16px] transition-colors hover:bg-amber-200/15"
                             >
@@ -158,6 +162,7 @@ export const SpecialitySelection = ({ character }: SpecialitySelectionProps) => 
                             <button
                                 type="button"
                                 onClick={() => { void openPreview(); }}
+                                data-tutorial-target="speciality-preview"
                                 disabled={isPreviewLoading || isSelecting}
                                 className="min-w-[130px] cursor-pointer border border-amber-200/70 bg-black/65 px-4 py-2 text-[16px] transition-colors hover:bg-amber-200/15"
                             >

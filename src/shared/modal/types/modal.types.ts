@@ -24,6 +24,7 @@ export interface MessageModalOptions {
 }
 
 export interface ModalState {
+  tutorialTarget?: string;
   type: ModalType;
   title?: string;
   sub_title?: string;

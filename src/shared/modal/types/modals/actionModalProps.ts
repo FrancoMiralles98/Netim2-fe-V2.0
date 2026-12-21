@@ -5,4 +5,5 @@ export interface ActionModalProps {
     cancelText?: string;
     onAccept: () => void
     onCancel?: () => void
+    tutorialTarget?: string;
 }

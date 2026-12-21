@@ -1,0 +1,26 @@
+.npc-missions-button {
+    position: absolute;
+    top: 72%;
+    left: 3%;
+    z-index: 20;
+    display: inline-flex;
+    width: 20%;
+    max-width: 220px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 24px;
+    border: 0;
+    background: transparent;
+    text-shadow: 0 1px 2px #000;
+    cursor: pointer;
+    transition: filter 180ms ease-out;
+}
+.npc-missions-button-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 3px 3px #000b); }
+.npc-missions-button > .mission-tutorial-pulse { inset: 6px 14px; }
+.npc-missions-button:hover { filter: brightness(1.2); }
+.npc-missions-button:focus-visible { outline: 2px solid #f5d28a; outline-offset: 3px; }
+.npc-missions-button:disabled { cursor: wait; opacity: .5; }
+@media (prefers-reduced-motion: reduce) {
+    .npc-missions-button { transition: none; }
+}

@@ -1,4 +1,5 @@
 import type { CharacterSession } from "netim2-shared";
+import { useEffect } from "react";
 import { Inventory } from "../inventory/Inventory";
 import "./herrero.css";
 import { useForgePreview } from "./hooks/useForgePreview";
@@ -8,17 +9,25 @@ import { ForgeUpgradeAnimation } from "./components/ForgeUpgradeAnimation";
 import { useCharacterSession } from "../characterSession/hooks/useCharacterSession";
 import { SpeechBubble } from "../../shared/speech-bubble/SpeechBubble";
 import { isForgeItem } from "./forge-item";
+import { NpcMissionsButton } from "../game/components/missions/NpcMissionsButton";
 
 interface HerreroProps {
     character: CharacterSession;
+    onBusyChange?: (pending: boolean) => void;
 }
 
-export const Herrero = ({ character: sessionCharacter }: HerreroProps) => {
+export const Herrero = ({ character: sessionCharacter, onBusyChange }: HerreroProps) => {
     const { gameConfig } = useCharacterSession();
     const { selection, previewCharacter, isPending, comment, placeInForge, clear, upgrade, animation, finishAnimation, startEnding, handleAnimationError } = useForgePreview(sessionCharacter.id);
     const character = previewCharacter ?? sessionCharacter;
     const selectedItem = selection ? character.inventario.find(item => item.id === selection.itemId) : undefined;
     const forgedItem = selectedItem && isForgeItem(selectedItem) ? selectedItem : undefined;
+    const busy = isPending || animation !== null;
+
+    useEffect(() => {
+        onBusyChange?.(busy);
+        return () => onBusyChange?.(false);
+    }, [busy, onBusyChange]);
 
     return (
     <section
@@ -38,6 +47,7 @@ export const Herrero = ({ character: sessionCharacter }: HerreroProps) => {
                     aria-hidden="true"
                     className="herrero-anvil-glow"
                 />
+                <NpcMissionsButton character={sessionCharacter} owner="herrero" npcName="El Herrero" disabled={isPending || animation !== null} />
                 {comment && (
                     <div className="herrero-comment">
                         <SpeechBubble key={comment.id} durationMs={10_000}>
@@ -67,6 +77,7 @@ export const Herrero = ({ character: sessionCharacter }: HerreroProps) => {
                 <div
                     role="region"
                     aria-label="Inventario del personaje"
+                    data-tutorial-target="forge-inventory"
                     className="absolute top-[63%] right-[3%] bottom-[3%] left-[3%] flex items-center justify-center font-sans"
                 >
                     <Inventory items={character.inventario} character={character} onForge={placeInForge} hiddenItemIds={forgedItem ? [forgedItem.id] : []} isShopPending={isPending} />

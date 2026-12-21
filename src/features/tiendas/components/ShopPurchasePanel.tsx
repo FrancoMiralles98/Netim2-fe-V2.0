@@ -45,7 +45,7 @@ export const ShopPurchasePanel = ({ offer, isPending, onBuy }: ShopPurchasePanel
                 <span>Total:</span>
                 <strong className="flex items-center gap-1">{formatter.format(offer.price * quantity)} <img src="/utils/yang-icon.png" alt="Yang" className="size-3 object-contain" /></strong>
             </div>
-            <button type="button" className="shop-purchase__buy" disabled={isPending} onClick={() => void onBuy(quantity)}>{isPending ? "Comprando…" : "Comprar"}</button>
+            <button type="button" data-tutorial-target={`shop-buy-${offer.idItem}`} className="shop-purchase__buy" disabled={isPending} onClick={() => void onBuy(quantity)}>{isPending ? "Comprando…" : "Comprar"}</button>
         </section>
     );
 };

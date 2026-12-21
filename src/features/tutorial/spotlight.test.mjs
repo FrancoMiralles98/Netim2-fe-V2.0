@@ -140,10 +140,10 @@ test("el seguimiento se minimiza durante el resaltado sin desmontarlo y vuelve a
     assert.equal(spotlights(render()).length, 0);
 });
 
-for (const mode of ["forja", "habilidades", "habilidad sin daño"]) {
+for (const mode of ["forja", "habilidades", "habilidad sin daño", "orfebre"]) {
 test(`los consejos de ${mode} aparecen uno a uno y omiten los datos que no se muestran`, () => {
     let open = true, step = 0;
-    const labels = mode === "forja" ? ["Yang", "Materiales", "Éxito", "Durabilidad", "Bonificadores"] : ["Puntos disponibles", "Valores", "Escalado"];
+    const labels = mode === "forja" ? ["Yang", "Materiales", "Éxito", "Durabilidad", "Bonificadores"] : mode === "orfebre" ? ["Ranuras del equipo", "Chances de éxito"] : ["Puntos disponibles", "Valores", "Escalado"];
     const details = labels.map((label, index) => ({ label, value: `Explicación de ${label}`, target: `field-${index}`, ...(mode === "forja" && index === 4 ? { placement: "above" } : {}), ...(mode !== "forja" && index > 0 ? { optional: true } : {}) }));
     const availableDetails = mode === "habilidad sin daño" ? details.slice(0, 1) : details;
     const tip = { title: mode, description: "Consejo", target: "panel", ...(mode === "forja" ? { placement: "left" } : {}), stepByStep: true, details };

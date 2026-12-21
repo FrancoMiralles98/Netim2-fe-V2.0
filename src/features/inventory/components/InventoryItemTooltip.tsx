@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
-import type { CharacterSession, ItemDTO } from "netim2-shared";
+import { IdItem, type CharacterSession, type ItemDTO } from "netim2-shared";
 import { InventoryItemActionMenu } from "./InventoryItemActionMenu";
 import { EquipItemDetails } from "./EquipItemDetails";
 import { PotionItemDetails } from "./PotionItemDetails";
@@ -133,7 +133,7 @@ export const InventoryItemTooltip = ({
             >
                 {children}
             </div>
-            {menuOpen && hasActions && onCloseMenu && <InventoryItemActionMenu anchorRef={triggerRef} tutorialEquipment={item.type === "equip"} tutorialWeapon={item.type === "equip" && item.sub_type_equip === "arma"} onClose={onCloseMenu} onMove={onMove} onEquip={onEquip} onUnequip={onUnequip} onUse={onUse} onOpen={onOpen} onOpenBulk={onOpenBulk} onSplit={onSplit} onMerge={onMerge} onDiscard={onDiscard} onSell={onSell} onForge={onForge} onGoldsmith={onGoldsmith} onEnchanter={onEnchanter} onAddStone={onAddStone} splitDisabled={splitDisabled} openBulkDisabled={openBulkDisabled} />}
+            {menuOpen && hasActions && onCloseMenu && <InventoryItemActionMenu anchorRef={triggerRef} tutorialNetimFragment={item.idItem === IdItem.FRAGMENTO_SUPERFICIAL_NETIM} tutorialEquipment={item.type === "equip"} tutorialWeapon={item.type === "equip" && item.sub_type_equip === "arma"} onClose={onCloseMenu} onMove={onMove} onEquip={onEquip} onUnequip={onUnequip} onUse={onUse} onOpen={onOpen} onOpenBulk={onOpenBulk} onSplit={onSplit} onMerge={onMerge} onDiscard={onDiscard} onSell={onSell} onForge={onForge} onGoldsmith={onGoldsmith} onEnchanter={onEnchanter} onAddStone={onAddStone} splitDisabled={splitDisabled} openBulkDisabled={openBulkDisabled} />}
             {quantityOpen && quantityAction && item.type === "utility" && onConfirmQuantity && onCloseQuantity && (
                 <ItemQuantityPopover
                     anchorRef={triggerRef}

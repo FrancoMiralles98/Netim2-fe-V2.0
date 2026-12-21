@@ -59,7 +59,7 @@ export const RoutePanels = ({ reino, isExploreActive, onExplore, activeStore, on
                         <ButtonReino reino={reino} texto="Capitán" onClick={onCaptain} pressed={isCaptainActive} {...missionNotice("capitan")} />
                         <ButtonReino reino={reino} texto="Establo" onClick={() => onStore("stable")} pressed={activeStore === "stable"} />
                         <ButtonReino reino={reino} texto="Encantador" tutorialTarget="enchanter" onClick={onEnchanter} pressed={isEnchanterActive} {...missionNotice("encantador")} />
-                        <ButtonReino reino={reino} texto="Orfebre" onClick={onGoldsmith} pressed={isGoldsmithActive} {...missionNotice("orfebre")} />
+                        <ButtonReino reino={reino} texto="Orfebre" tutorialTarget="goldsmith" onClick={onGoldsmith} pressed={isGoldsmithActive} {...missionNotice("orfebre")} />
                         <ButtonReino reino={reino} texto="Mercado" {...missionNotice("mercado")} />
                         <ButtonReino reino={reino} texto="La Costa" onClick={() => onStore("fishing")} pressed={activeStore === "fishing"} {...missionNotice("pescador")} />
                     </div>

@@ -13,14 +13,15 @@ interface TutorialGuideProps {
     isInFight: boolean;
     isForgePending?: boolean;
     isEnchantPending?: boolean;
+    isGoldsmithPending?: boolean;
     isHistoryOpen: boolean;
     onNavigate: (section: TutorialSection) => void;
 }
 
 const NO_TARGETS: readonly string[] = [];
 
-const ActiveTutorialGuide = ({ character, attemptId, definition, activeSection, isInFight, isForgePending = false, isEnchantPending = false, isHistoryOpen, onNavigate }: TutorialGuideProps & { attemptId: string; definition: TutorialDefinition }) => {
-    const forgeBusy = (activeSection === "herrero" && isForgePending) || (activeSection === "encantador" && isEnchantPending);
+const ActiveTutorialGuide = ({ character, attemptId, definition, activeSection, isInFight, isForgePending = false, isEnchantPending = false, isGoldsmithPending = false, isHistoryOpen, onNavigate }: TutorialGuideProps & { attemptId: string; definition: TutorialDefinition }) => {
+    const forgeBusy = (activeSection === "herrero" && isForgePending) || (activeSection === "encantador" && isEnchantPending) || (activeSection === "orfebre" && isGoldsmithPending);
     const { state, retry } = useTutorialMission(character, attemptId, isInFight || forgeBusy, definition.missionId);
     const [minimized, setMinimized] = useState(false);
     const [spotlightVisible, setSpotlightVisible] = useState(false);

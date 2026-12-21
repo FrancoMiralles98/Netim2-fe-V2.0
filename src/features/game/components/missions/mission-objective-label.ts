@@ -12,6 +12,7 @@ const actionLabels: Record<MissionAction["event"], string> = {
     equipment_bonus_added: "Agregá un bonus a un equipo",
     equipment_bonus_changed: "Cambiá un bonus de un equipo",
     equipment_stone_added: "Incrustá una piedra en un equipo",
+    try_equipment_stone_added: "Intentá engarzar una piedra en un equipo",
     chest_opened: "Abrí cofres",
     fish_caught: "Pescá",
     buff_crafted: "Fabricá un buff",

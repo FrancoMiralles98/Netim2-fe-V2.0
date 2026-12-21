@@ -5,6 +5,7 @@ import type { MissionWithRewardPreviews } from "../../types/mission-rewards.type
 import { MissionRewardGroup } from "./MissionRewardGroup";
 import { getMissionObjectiveLabel } from "./mission-objective-label";
 import { MissionStatusBadge } from "./MissionCard";
+import { getItemImagePath } from "../../../inventory/getItemImagePath";
 import "./mission-journal.css";
 
 const MissionIconPlaceholder = () => (
@@ -47,7 +48,7 @@ export const MissionDetail = ({ character, mission: selected, claim, accept, isC
     const finalRewards = [...selected.rewards, ...raceFinalRewards];
 
     return (
-        <article aria-labelledby={titleId} className="mission-detail relative isolate flex aspect-[426/400] min-w-0 flex-col bg-[url('/utils/missions/fondo-mision.png')] bg-[length:100%_100%] bg-no-repeat px-6 pt-5 pb-6">
+        <article key={`${selected.id}:${selected.progress?.attemptId ?? "available"}`} aria-labelledby={titleId} className="mission-detail relative isolate flex aspect-[426/400] min-w-0 flex-col bg-[url('/utils/missions/fondo-mision.png')] bg-[length:100%_100%] bg-no-repeat px-6 pt-5 pb-6">
             <h3 id={titleId} className="font-serif text-2xl font-semibold text-[#f5d28a]">{selected.name}</h3>
             <div className="mt-5 mb-2 flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-[#a18147]/60 bg-[#352817] px-2 py-0.5 text-xs text-[#f3d08b]">
@@ -56,14 +57,13 @@ export const MissionDetail = ({ character, mission: selected, claim, accept, isC
                 <MissionStatusBadge status={selected.status} category={selected.category} />
                 <span className="ml-auto text-xs capitalize text-stone-300">{selected.owner.replaceAll("_", " ")}</span>
             </div>
-            <p key={selected.id} className="custom-scrollbar max-h-28 overflow-y-auto whitespace-pre-line pr-2 text-sm leading-relaxed [text-shadow:0_1px_3px_#000]" tabIndex={0}>
+            <p className="custom-scrollbar max-h-28 overflow-y-auto whitespace-pre-line pr-2 text-sm leading-relaxed [text-shadow:0_1px_3px_#000]" tabIndex={0}>
                 {selected.description}
             </p>
 
             <MissionDivider />
             <h4 className="my-1.5 font-serif text-lg font-semibold text-[#f5d28a]"><span aria-hidden="true" className="mr-2 text-sm">◇</span>Objetivos</h4>
             <div
-                key={selected.id}
                 role={scrollObjectives ? "region" : undefined}
                 aria-label={scrollObjectives ? "Lista de objetivos" : undefined}
                 tabIndex={scrollObjectives ? 0 : undefined}
@@ -83,7 +83,11 @@ export const MissionDetail = ({ character, mission: selected, claim, accept, isC
                                     const completed = progress >= objective.quantity;
                                     return (
                                         <li key={objective.id} className="flex items-center gap-2 rounded-md border border-stone-500/50 bg-[#191a1b] p-1.5">
-                                            {objective.type !== "action" && <MissionIconPlaceholder />}
+                                            {objective.type === "collect" ? (
+                                                <span className="grid size-11 shrink-0 place-items-center rounded border border-[#73654a] bg-black/60 p-1">
+                                                    <img src={getItemImagePath(objective.itemId) ?? undefined} alt={objective.itemName} className="max-h-full max-w-full object-contain" />
+                                                </span>
+                                            ) : objective.type !== "action" && <MissionIconPlaceholder />}
                                             <div className="min-w-0 flex-1">
                                                 <p className="font-serif text-sm font-semibold">{label}</p>
                                                 {objective.type === "collect" && objective.mode === "inventory" && objective.consumeOnClaim && (

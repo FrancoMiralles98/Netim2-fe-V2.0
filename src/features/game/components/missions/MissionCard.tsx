@@ -29,6 +29,7 @@ export const MissionCard = ({ mission, isSelected, onSelect }: MissionCardProps)
     <button
         type="button"
         data-mission-category={mission.category}
+        data-mission-status={mission.status}
         aria-pressed={isSelected}
         onClick={onSelect}
         className={`mission-card group/mission flex w-full cursor-pointer items-center gap-2 rounded border p-2 text-left ${isSelected

@@ -5,8 +5,23 @@ import type { TutorialDefinition } from "./tutorial.types";
 import { getBlacksmithInstruction, blacksmithHints } from "./blacksmith-tutorial";
 import { getSpecialistInstruction, specialistHints } from "./specialist-tutorial";
 import { getEnchanterInstruction, enchanterHints } from "./enchanter-tutorial";
+import { getGoldsmithInstruction, goldsmithHints, goldsmithFragmentTips } from "./goldsmith-tutorial";
 
 export const tutorialDefinitions: readonly TutorialDefinition[] = [
+    {
+        missionId: IdMissionsList.NOMBRE_TUTORIAL_5, title: "Tutorial orfebrería",
+        steps: [{ id: "open-fragment", label: "Obtener piedra" }, { id: "insert", label: "Engarzar" }],
+        hints: goldsmithHints, getInstruction: getGoldsmithInstruction,
+        tips: [...goldsmithFragmentTips, {
+            id: "goldsmith-slots-and-chance", instructionId: "insert", section: "orfebre", target: "goldsmith-insertion",
+            title: "Antes de engarzar tu piedra", description: "Revisá la ranura y la probabilidad de éxito antes de confirmar.",
+            stepByStep: true,
+            details: [
+                { label: "Ranuras del equipo", target: "goldsmith-slot", value: "Cada hilo conecta el equipo con una ranura. Una ranura vacía permite preparar una piedra; el hilo azul indica una piedra pendiente de engarzar. Una piedra engarzada ocupa esa ranura y no podés repetir la misma piedra en el equipo." },
+                { label: "Chances de éxito", target: "goldsmith-success", value: "Este porcentaje indica la probabilidad de que la piedra quede engarzada y aporte su bonus. Cada intento consume la piedra. Si falla, puede quedar una piedra rota sin efecto en la ranura. La misión actual cuenta el intento, incluso si falla." },
+            ],
+        }],
+    },
     {
         missionId: IdMissionsList.NOMBRE_TUTORIAL_4, title: "Consejos del encantador",
         steps: [{ id: "buy-add", label: "Comprar" }, { id: "add", label: "Añadir" }, { id: "buy-change", label: "Comprar" }, { id: "change", label: "Cambiar" }],

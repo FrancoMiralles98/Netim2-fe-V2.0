@@ -18,6 +18,7 @@ import { useChestActions } from "./hooks/useChestActions";
 import { ChestRewardModal } from "./components/ChestRewardModal";
 import { PickChestSelectionModal } from "./components/PickChestSelectionModal";
 import { getEnchanterEquipmentTargets } from "../tutorial/enchanter-tutorial";
+import { getGoldsmithInventoryTargets } from "../tutorial/goldsmith-tutorial";
 
 const INVENTORY_SLOTS = Array.from(
     { length: INVENTORY_COLUMNS * INVENTORY_ROWS },
@@ -25,6 +26,7 @@ const INVENTORY_SLOTS = Array.from(
 );
 
 interface InventoryProps {
+    goldsmithEquipment?: Extract<InventoryItem, { type: "equip" }>;
     onEnchanter?: (item: Extract<InventoryItem, { type: "equip" }>) => void;
     onAddStone?: (item: Extract<InventoryItem, { type_utility: "piedra" }>) => void;
     onGoldsmith?: (item: Extract<InventoryItem, { type: "equip" }>) => void;
@@ -72,7 +74,7 @@ const getItemAtSlot = (items: InventoryItem[], slot: HoveredSlot) => items.find(
     && slot.col < item.position.col + item.size.cols,
 );
 
-export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, hiddenItemIds = [], quickSale = false, saleQuantities = {}, onSelectSale, isShopPending = false }: InventoryProps) => {
+export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, goldsmithEquipment, hiddenItemIds = [], quickSale = false, saleQuantities = {}, onSelectSale, isShopPending = false }: InventoryProps) => {
     const { moveItem, splitItem, mergeItems, discardItem, isPending: isInventoryPending } = useInventoryActions(character);
     const modal = useModal();
     const { equipItem, isPending: isEquipPending } = useEquipmentActions(character);
@@ -158,7 +160,10 @@ export const Inventory = ({ items, character, onSell, onForge, onGoldsmith, onEn
                 <InventoryItemSlot
                     key={item.id}
                     item={item}
-                    tutorialTargets={onEnchanter && !quickSale && !isPending ? getEnchanterEquipmentTargets(item, gameConfig?.encantador.actions) : undefined}
+                    tutorialTargets={!quickSale && !isPending ? [
+                        onEnchanter ? getEnchanterEquipmentTargets(item, gameConfig?.encantador.actions) : undefined,
+                        getGoldsmithInventoryTargets(item, Boolean(onGoldsmith), goldsmithEquipment),
+                    ].filter(Boolean).join(" ") || undefined : undefined}
                     character={character}
                     menuOpen={!quickSale && activeMenuItemId === item.id}
                     selectionMode={quickSale}

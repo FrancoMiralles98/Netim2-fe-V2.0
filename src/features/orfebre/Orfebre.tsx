@@ -22,9 +22,10 @@ import "./orfebre.css";
 
 interface OrfebreProps {
     character: CharacterSession;
+    onBusyChange?: (pending: boolean) => void;
 }
 
-export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
+export const Orfebre = ({ character: sessionCharacter, onBusyChange }: OrfebreProps) => {
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
     const [stoneSlots, setStoneSlots] = useState<Record<number, string>>({});
     const [settledSlotItem, setSettledSlotItem] = useState<string | null>(null);
@@ -49,6 +50,10 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
     });
     const character = attempt?.character ?? extraction.attempt?.character ?? slotsReroll.attempt?.character ?? sessionCharacter;
     const isPending = isInserting || extraction.isPending || slotsReroll.isPending;
+    useEffect(() => {
+        onBusyChange?.(isPending);
+        return () => onBusyChange?.(false);
+    }, [isPending, onBusyChange]);
     const { showNotificationModal } = useModal();
     const { gameConfig } = useCharacterSession();
     const successChance = gameConfig?.orfebre.successChance;
@@ -118,7 +123,7 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
                             renderSlot={index => (
                             <>
                                 <span className="absolute -inset-2 rounded-full blur-[3px]" style={{ background: `radial-gradient(ellipse,${ENERGY_THREAD_COLORS[getStoneThreadState(selectedItem, index, stagedStones[index])].halo}55 0%,${ENERGY_THREAD_COLORS[getStoneThreadState(selectedItem, index, stagedStones[index])].halo}26 45%,transparent 72%)` }} />
-                                <img src="/game/Slot_Piedra.png" alt="" className="relative size-full object-contain" />
+                                <img src="/game/Slot_Piedra.png" alt="" data-tutorial-target={index === 0 ? "goldsmith-slot" : undefined} className="relative size-full object-contain" />
                                 {stagedStones[index] && attempt?.slotIndex !== index ? (
                                     <div className="absolute inset-px font-sans">
                                         <InventoryItemTooltip item={stagedStones[index]} character={character}>
@@ -217,9 +222,10 @@ export const Orfebre = ({ character: sessionCharacter }: OrfebreProps) => {
                 <div
                     role="region"
                     aria-label="Inventario del personaje"
+                    data-tutorial-target="goldsmith-inventory"
                     className="absolute top-[61%] right-[3%] bottom-[3%] left-[3%] flex items-center justify-center font-sans"
                 >
-                    <Inventory items={character.inventario} character={character} onGoldsmith={item => { setSelectedItemId(item.id); setStoneSlots({}); setSettledSlotItem(null); }} onAddStone={addStone} hiddenItemIds={hiddenItemIds} isShopPending={isPending} />
+                    <Inventory items={character.inventario} character={character} onGoldsmith={item => { setSelectedItemId(item.id); setStoneSlots({}); setSettledSlotItem(null); }} onAddStone={addStone} goldsmithEquipment={selectedItem?.type === "equip" ? selectedItem : undefined} hiddenItemIds={hiddenItemIds} isShopPending={isPending} />
                 </div>
             </div>
         </div>

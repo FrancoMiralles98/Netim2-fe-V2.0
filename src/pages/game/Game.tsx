@@ -25,6 +25,7 @@ import { TutorialGuide } from "../../features/tutorial/TutorialGuide";
 export const Game = () => {
     const [isForgePending, setIsForgePending] = useState(false);
     const [isEnchantPending, setIsEnchantPending] = useState(false);
+    const [isGoldsmithPending, setIsGoldsmithPending] = useState(false);
     const [activeSection, setActiveSection] = useState<CharacterSection | "explorar" | "herrero" | "orfebre" | "encantador" | "capitan" | NpcShopId>("perfil");
     const {
         character,
@@ -44,7 +45,7 @@ export const Game = () => {
     return (
         <>
         {character.beginning && <BeginningModal key={character.id} character={character} />}
-        <TutorialGuide character={character} activeSection={activeSection} isInFight={Boolean(fight)} isForgePending={isForgePending} isEnchantPending={isEnchantPending} isHistoryOpen={Boolean(historyDetail)} onNavigate={setActiveSection} />
+        <TutorialGuide character={character} activeSection={activeSection} isInFight={Boolean(fight)} isForgePending={isForgePending} isEnchantPending={isEnchantPending} isGoldsmithPending={isGoldsmithPending} isHistoryOpen={Boolean(historyDetail)} onNavigate={setActiveSection} />
         <div hidden={Boolean(fight || historyDetail)}>
         <section
             id='bg'
@@ -83,7 +84,7 @@ export const Game = () => {
 
                     {!fight && activeSection === "perfil" && <CharacterPanel character={character} />}
                     {!fight && activeSection === "herrero" && <Herrero key={character.id} character={character} onBusyChange={setIsForgePending} />}
-                    {!fight && activeSection === "orfebre" && <Orfebre key={character.id} character={character} />}
+                    {!fight && activeSection === "orfebre" && <Orfebre key={character.id} character={character} onBusyChange={setIsGoldsmithPending} />}
                     {!fight && activeSection === "encantador" && <Encantador key={character.id} character={character} onBusyChange={setIsEnchantPending} />}
                     {!fight && activeSection === "capitan" && <Capitan key={character.id} character={character} />}
                     {!fight && activeStore && <Tienda key={`${character.id}-${activeStore}`} character={character} tipo={activeStore} />}

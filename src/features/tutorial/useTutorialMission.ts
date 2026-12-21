@@ -15,7 +15,7 @@ export const useTutorialMission = (character: CharacterSession, attemptId: strin
     const equipment3 = character.equipo_3;
     const hp = character.stats.general.hp.actual;
     const characterId = character.id;
-    const forgeInventory = missionId === IdMissionsList.NOMBRE_TUTORIAL_3 || missionId === IdMissionsList.NOMBRE_TUTORIAL_4 ? character.inventario : undefined;
+    const forgeInventory = missionId === IdMissionsList.NOMBRE_TUTORIAL_3 || missionId === IdMissionsList.NOMBRE_TUTORIAL_4 || missionId === IdMissionsList.NOMBRE_TUTORIAL_5 ? character.inventario : undefined;
     const speciality = missionId === IdMissionsList.NACE_UN_ESPECIALISTA ? character.especialidad : undefined;
     const skills = missionId === IdMissionsList.NACE_UN_ESPECIALISTA ? character.hab : undefined;
     const skillPoints = missionId === IdMissionsList.NACE_UN_ESPECIALISTA ? character.puntos_habilidad : undefined;

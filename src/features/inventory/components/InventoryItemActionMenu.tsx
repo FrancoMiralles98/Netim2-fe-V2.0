@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from "
 import { createPortal } from "react-dom";
 
 interface InventoryItemActionMenuProps {
+    tutorialNetimFragment?: boolean;
     tutorialWeapon?: boolean;
     tutorialEquipment?: boolean;
     anchorRef: RefObject<HTMLDivElement | null>;
@@ -29,7 +30,7 @@ interface MenuPosition {
     left: number;
 }
 
-export const InventoryItemActionMenu = ({ anchorRef, onClose, onMove, onEquip, onUnequip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, tutorialWeapon, tutorialEquipment, splitDisabled = false, openBulkDisabled = false }: InventoryItemActionMenuProps) => {
+export const InventoryItemActionMenu = ({ anchorRef, onClose, onMove, onEquip, onUnequip, onUse, onOpen, onOpenBulk, onSplit, onMerge, onDiscard, onSell, onForge, onGoldsmith, onEnchanter, onAddStone, tutorialWeapon, tutorialEquipment, tutorialNetimFragment, splitDisabled = false, openBulkDisabled = false }: InventoryItemActionMenuProps) => {
     const menuRef = useRef<HTMLDivElement>(null);
     const hasFocusedRef = useRef(false);
     const [position, setPosition] = useState<MenuPosition | null>(null);
@@ -145,6 +146,7 @@ export const InventoryItemActionMenu = ({ anchorRef, onClose, onMove, onEquip, o
             {onOpen && (
                 <button
                     type="button"
+                    data-tutorial-target={tutorialNetimFragment ? "goldsmith-open-fragment" : undefined}
                     role="menuitem"
                     className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none"
                     onClick={onOpen}
@@ -185,12 +187,12 @@ export const InventoryItemActionMenu = ({ anchorRef, onClose, onMove, onEquip, o
                 </button>
             )}
             {onAddStone && (
-                <button type="button" role="menuitem" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onAddStone}>
+                <button type="button" role="menuitem" data-tutorial-target="goldsmith-add-stone" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onAddStone}>
                     Añadir piedra
                 </button>
             )}
             {onGoldsmith && (
-                <button type="button" role="menuitem" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onGoldsmith}>
+                <button type="button" role="menuitem" data-tutorial-target="goldsmith-place" className="block w-full cursor-pointer rounded-sm px-3 py-1.5 text-left text-amber-200 hover:bg-[#8e683b]/30 focus-visible:bg-[#8e683b]/30 focus-visible:outline-none" onClick={onGoldsmith}>
                     Añadir al orfebre
                 </button>
             )}

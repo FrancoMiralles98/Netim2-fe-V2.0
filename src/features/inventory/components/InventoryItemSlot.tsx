@@ -80,6 +80,9 @@ export const InventoryItemSlot = ({ item, tutorialTargets, character, menuOpen, 
                     {item.type === "utility" && item.maxCantidad > 1 && item.cantidad > 1 && <span className="font-sans text-[16px] leading-none font-bold text-red-500 [text-shadow:0_1px_2px_#000,0_0_3px_#000]">{saleQuantity}</span>}
                 </span>}
             </InventoryItemTooltip>
+            {item.type === "equip" && item.slot > item.piedras.length && (
+                <span data-tutorial-target="goldsmith-inventory-slot-equipment" aria-hidden="true" className="pointer-events-none absolute inset-0" />
+            )}
         </div>
     );
 };

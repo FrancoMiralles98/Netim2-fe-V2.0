@@ -26,7 +26,7 @@
 .tutorial-guide-hint { margin-top: 10px; padding-left: 8px; border-left: 2px solid #a18147; font-size: 12px; line-height: 1.5; color: #f5d28a; }
 .tutorial-spotlight { position: fixed; inset: 0; z-index: 9500; }
 .tutorial-spotlight-shade { position: absolute; inset: 0; }
-.tutorial-spotlight-outline { fill: none; stroke: #f5d28a; stroke-width: 2; filter: drop-shadow(0 0 5px #f1c76baa); }
+.tutorial-spotlight-outline { fill: none; stroke: #f5d28a; stroke-width: 2; filter: drop-shadow(0 0 5px #f1c76baa); animation: tutorial-spotlight-pulse 1.6s ease-in-out infinite; }
 .tutorial-spotlight-line { fill: none; stroke: #d6b368; stroke-width: 1.5; }
 .tutorial-spotlight-card { position: absolute; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #a18147; border-radius: 3px; background: linear-gradient(125deg, #292316, #0c0c0c); box-shadow: 0 8px 30px #000b; color: #f3e7cd; animation: tutorial-guide-appear .25s ease-out; }
 .tutorial-spotlight-card button:focus-visible { outline: 2px solid #f5d28a; outline-offset: 3px; }
@@ -40,13 +40,17 @@ dialog:has([data-tutorial-target="fight-quantity-two"][data-tutorial-highlight="
     animation: tutorial-target-glow 1.8s ease-in-out infinite;
 }
 @keyframes tutorial-target-glow {
-    0%, 100% { box-shadow: 0 0 5px #f1c76b55, inset 0 0 5px #ffe3a033; }
-    50% { box-shadow: 0 0 15px #f1c76bbb, inset 0 0 9px #ffe3a066; }
+    0%, 100% { outline-color: #cda44e; box-shadow: 0 0 5px #f1c76b55, inset 0 0 5px #ffe3a033; }
+    50% { outline-color: #fff0a3; box-shadow: 0 0 18px #f1c76bdd, inset 0 0 9px #ffe3a066; }
+}
+@keyframes tutorial-spotlight-pulse {
+    0%, 100% { stroke: #cda44e; stroke-width: 2; filter: drop-shadow(0 0 3px #f1c76b66); }
+    50% { stroke: #fff0a3; stroke-width: 3; filter: drop-shadow(0 0 9px #f1c76bdd); }
 }
 @keyframes tutorial-guide-appear {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .tutorial-guide, .tutorial-spotlight-card, .tutorial-spotlight-callout, [data-tutorial-highlight="true"] { animation: none; }
+    .tutorial-guide, .tutorial-spotlight-card, .tutorial-spotlight-callout, .tutorial-spotlight-outline, [data-tutorial-highlight="true"] { animation: none; }
 }

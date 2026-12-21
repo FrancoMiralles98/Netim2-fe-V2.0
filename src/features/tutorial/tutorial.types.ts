@@ -1,6 +1,6 @@
 import type { CharacterSession, IdMissionsList, MissionListEntry } from "netim2-shared";
 
-export type TutorialSection = "perfil" | "explorar" | "misiones" | "herrero" | "habilidades" | "general" | "encantador";
+export type TutorialSection = "perfil" | "explorar" | "misiones" | "herrero" | "habilidades" | "general" | "encantador" | "orfebre";
 export interface TutorialInstruction {
     id: string;
     title: string;

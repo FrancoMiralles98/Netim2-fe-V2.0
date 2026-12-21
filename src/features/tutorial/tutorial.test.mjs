@@ -10,6 +10,7 @@ import { getSelfKnowledgeInstruction } from "./self-knowledge-tutorial.ts";
 import { getBlacksmithInstruction } from "./blacksmith-tutorial.ts";
 import { getSpecialistInstruction } from "./specialist-tutorial.ts";
 import { getEnchanterInstruction } from "./enchanter-tutorial.ts";
+import { getGoldsmithInstruction } from "./goldsmith-tutorial.ts";
 
 const require = createRequire(import.meta.url);
 const mission = (step = 10) => ({
@@ -197,6 +198,21 @@ test("selecciona las guías aceptadas y prioriza el tutorial más reciente", () 
     assert.ok(enchantTips.every(tip => tip.stepByStep && tip.target === "enchant-added-bonus"));
     assert.deepEqual(Array.from(enchantTips[0].details, detail => detail.target), ["enchant-added-name", "enchant-added-tier", "enchant-added-percentage"]);
     assert.equal(enchantTips[0].id, enchantTips[1].id, "el consejo se recuerda entre pasos y no se repite al ir a cambiar");
+    character.mission_option.missionsInProgress.push({ missionId: IdMissionsList.NOMBRE_TUTORIAL_5, attemptId: "goldsmith-attempt", startedAt: new Date("2026-12-18T10:03:00Z") });
+    const goldsmith = getActiveTutorial(character);
+    assert.equal(goldsmith.definition.missionId, IdMissionsList.NOMBRE_TUTORIAL_5);
+    assert.equal(goldsmith.attempt.attemptId, "goldsmith-attempt");
+    const fragmentTip = goldsmith.definition.tips.find(tip => tip.instructionId === "open-fragment");
+    assert.equal(fragmentTip.target, "goldsmith-fragment");
+    assert.equal(fragmentTip.section, "perfil");
+    assert.match(fragmentTip.description, /Netims/);
+    const insertionTip = goldsmith.definition.tips.find(tip => tip.id === "goldsmith-slots-and-chance");
+    assert.equal(goldsmith.definition.tips.some(tip => tip.id === "goldsmith-empty-equipment-slot"), false);
+    const receivedItems = fragmentTip.details;
+    assert.deepEqual(Array.from(receivedItems, detail => detail.target), ["goldsmith-fragment", "goldsmith-fragment", "goldsmith-inventory-slot-equipment"]);
+    assert.match(receivedItems[2].value, /ranura vacía.*engarzar una piedra/);
+    assert.equal(insertionTip.stepByStep, true);
+    assert.deepEqual(Array.from(insertionTip.details, detail => detail.target), ["goldsmith-slot", "goldsmith-success"]);
 });
 
 test("acompaña equipamiento, caza y curación por el paso del servidor, sin asumir IDs consecutivos", () => {
@@ -397,6 +413,32 @@ test("la guía del encantador se sincroniza tras compras y espera a que termine 
     render(); await flush();
     assert.equal(getEnchanterInstruction(render().state.mission).id, "complete");
     assert.equal(state.requests.length, requestsBefore + 1);
+    state.unmount();
+});
+
+test("el Orfebre sigue la apertura del fragmento y espera el final de la animación del intento", async () => {
+    const state = setup();
+    const entry = { ...mission(), id: IdMissionsList.NOMBRE_TUTORIAL_5, steps: [
+        { id: 10, objectives: [{ id: 41, type: "action", action: { event: "try_equipment_stone_added" }, quantity: 1 }] },
+    ] };
+    const fragment = { type: "utility", type_utility: "chest", idItem: IdItem.FRAGMENTO_SUPERFICIAL_NETIM, cantidad: 2 };
+    state.character.inventario = [fragment];
+    state.setMission(entry);
+    const render = (paused = false) => state.render(paused, IdMissionsList.NOMBRE_TUTORIAL_5);
+    render(); await flush();
+    assert.equal(getGoldsmithInstruction(render().state.mission, state.character).id, "open-fragment");
+    state.character.inventario = [{ ...fragment, cantidad: 1 }, { type: "utility", type_utility: "piedra", idItem: IdItem.PIEDRA_DE_IRA, cantidad: 1 }];
+    render(); await flush();
+    assert.equal(getGoldsmithInstruction(render().state.mission, state.character).id, "insert");
+    const before = state.requests.length;
+    render(true);
+    state.character.inventario = [{ ...fragment, cantidad: 1 }];
+    state.setMission({ ...entry, status: "ready_to_claim" });
+    render(true); await flush();
+    assert.equal(state.requests.length, before, "espera tanto la petición como el resultado animado");
+    render(); await flush();
+    assert.equal(state.requests.length, before + 1);
+    assert.equal(getGoldsmithInstruction(render().state.mission, state.character).id, "complete");
     state.unmount();
 });
 

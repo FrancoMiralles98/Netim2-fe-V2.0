@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
+import { getGoldsmithInventoryTargets } from "../tutorial/goldsmith-tutorial.ts";
 
 function setup() {
     const states=[],selected={},sales=[],confirmations=[];let index=0,active=true;
@@ -23,6 +24,7 @@ function setup() {
         if(name.endsWith("useChestActions"))return{useChestActions:()=>({isPending:false})};
         if(name.endsWith("forge-item"))return{canForgeItem:()=>false};
         if(name.endsWith("InventoryItemSlot"))return{InventoryItemSlot:"InventoryItemSlot"};
+        if(name.endsWith("goldsmith-tutorial"))return{getGoldsmithInventoryTargets};
         return {};
     }});
     const render=()=>{index=0;const tree=exports.Inventory({items,character:{id:"character",inventario:items},quickSale:active,saleQuantities:selected,onSelectSale:(item,quantity)=>{if(quantity)selected[item.id]=quantity;else delete selected[item.id];},onSell:async(item,quantity)=>sales.push({item,quantity})});

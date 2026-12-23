@@ -1,0 +1,25 @@
+.zone-netim-card__stone {
+    position: absolute;
+    z-index: 1;
+    bottom: 29%;
+    left: 26%;
+    width: 83%;
+    height: 71%;
+    object-fit: contain;
+    object-position: center bottom;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 4px #0008);
+}
+
+.zone-netim-card__nameplate {
+    bottom: 2%;
+}
+
+.zone-netim-card__unknown {
+    position: absolute;
+    left: 25%;
+    bottom: 30%;
+    width: 50%;
+    height: 55%;
+    font-size: 52px;
+}

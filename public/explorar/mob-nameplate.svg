@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="96" viewBox="0 0 360 96" fill="none">
+  <defs>
+    <linearGradient id="metal" x1="180" y1="0" x2="180" y2="96" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d1cfc0"/>
+      <stop offset=".13" stop-color="#646760"/>
+      <stop offset=".47" stop-color="#97988b"/>
+      <stop offset=".53" stop-color="#494c47"/>
+      <stop offset=".87" stop-color="#777970"/>
+      <stop offset="1" stop-color="#282b27"/>
+    </linearGradient>
+    <linearGradient id="trim" x1="180" y1="8" x2="180" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c2b59b"/>
+      <stop offset=".5" stop-color="#74674e"/>
+      <stop offset="1" stop-color="#aca18a"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="180" y1="12" x2="180" y2="84" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20221f"/>
+      <stop offset=".52" stop-color="#111512"/>
+      <stop offset="1" stop-color="#1b1d19"/>
+    </linearGradient>
+  </defs>
+  <path d="M24 1H336L349 34L359 48L349 62L336 95H24L11 62L1 48L11 34Z" fill="#171a17" stroke="#161813" stroke-width="2"/>
+  <path d="M25 3H335L347 35L356 48L347 61L335 93H25L13 61L4 48L13 35Z" fill="url(#metal)" stroke="#77796e" stroke-width="2"/>
+  <path d="M30 10H330L341 38L349 48L341 58L330 86H30L19 58L11 48L19 38Z" fill="#343630" stroke="#171b17" stroke-width="2"/>
+  <path d="M33 13H327L338 40L344 48L338 56L327 83H33L22 56L16 48L22 40Z" fill="url(#trim)"/>
+  <path d="M37 18H323L333 42L338 48L333 54L323 78H37L27 54L22 48L27 42Z" fill="url(#stone)" stroke="#080d09" stroke-width="2"/>
+  <path d="M27 5H333M27 90H333M5 48L15 35L26 5M355 48L345 61L334 91" stroke="#e4e0cd" stroke-opacity=".35" stroke-width="1.5"/>
+  <path d="M31 81L21 57L13 48M329 15L339 39L347 48" stroke="#0b100b" stroke-opacity=".65" stroke-width="2"/>
+  <g fill="#161d18" stroke="#929589" stroke-width="1.5">
+    <circle cx="29" cy="12" r="3"/><circle cx="331" cy="12" r="3"/>
+    <circle cx="14" cy="48" r="3"/><circle cx="346" cy="48" r="3"/>
+    <circle cx="29" cy="84" r="3"/><circle cx="331" cy="84" r="3"/>
+  </g>
+</svg>

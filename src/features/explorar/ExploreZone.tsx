@@ -1,79 +1,95 @@
-import { useState } from "react";
-import { IdMob, type GetMobsByUbicationResponse, type MobSummary } from "netim2-shared";
+import { useMemo, useRef, useState } from "react";
+import type { GameConfigResponse, GetMobsByUbicationResponse, MobSummary } from "netim2-shared";
 import { MobInfoModal } from "./MobInfoModal";
-
-const ENEMY_LABELS = {
-    mob: "Enemigo",
-    netim: "Netim",
-    boss: "Jefe",
-    raid: "Raid",
-} satisfies Record<MobSummary["enemie_type"], string>;
-
-const ZoneMobCard = ({ mob, onOpen }: { mob: MobSummary; onOpen: () => void }) => (
-    <article className="relative flex h-full flex-col gap-3 rounded border border-[#80603a] bg-[#1b1512]/95 p-4 shadow-md hover:border-amber-300">
-        <h3 className="font-metin text-base font-semibold text-amber-100">{mob.nombre}</h3>
-        <p className="text-sm text-amber-300">{ENEMY_LABELS[mob.enemie_type]}</p>
-        <dl className="mt-auto grid grid-cols-2 gap-2 text-sm text-slate-200">
-            <div>
-                <dt className="text-slate-400">Nivel</dt>
-                <dd>{mob.lv}</dd>
-            </div>
-            <div>
-                <dt className="text-slate-400">Dificultad</dt>
-                <dd>{mob.dificultad}</dd>
-            </div>
-        </dl>
-        <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={`Ver información de ${mob.nombre}`}
-            data-tutorial-target={mob.idMob === IdMob.PERRO_SALVAJE ? "wild-dog" : undefined}
-            onClick={onOpen}
-            className="absolute inset-0 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-amber-200"
-        />
-    </article>
-);
+import { ZoneMobCard } from "./ZoneMobCard";
+import { ZoneNetimCard } from "./ZoneNetimCard";
+import { MobPaths } from "../../shared/animations/explorar/mob-paths/MobPaths";
+import { getMobRouteLayout, getNetimRouteLayout } from "../../shared/animations/explorar/mob-paths/mob-path-layout";
+import { MobPathBeacon } from "../../shared/animations/explorar/mob-paths/MobPathBeacon";
 
 interface ExploreZoneProps {
+    zoneId: keyof GameConfigResponse["zonas"];
+    availability?: Readonly<Partial<Record<MobSummary["idMob"], boolean>>>;
     name: string;
-    landscape: string;
     mobs: GetMobsByUbicationResponse;
     onBack: () => void;
     onFight: (mob: MobSummary, quantity: number) => Promise<boolean>;
     isStartingFight: boolean;
 }
 
-export const ExploreZone = ({ name, landscape, mobs, onBack, onFight, isStartingFight }: ExploreZoneProps) => {
+export const ExploreZone = ({ zoneId, name, mobs, onFight, isStartingFight, availability }: ExploreZoneProps) => {
     const [selectedMob, setSelectedMob] = useState<MobSummary | null>(null);
+    const routeMobs = useMemo(() => mobs.filter(mob => mob.enemie_type !== "netim"), [mobs]);
+    const netims = useMemo(() => mobs.filter(mob => mob.enemie_type === "netim"), [mobs]);
+    const activeMobId = routeMobs.findLast(mob => availability?.[mob.idMob] ?? true)?.idMob;
+    const pathsRef = useRef<HTMLDivElement>(null);
+    const routeLayout = useMemo(() => getMobRouteLayout(routeMobs.length), [routeMobs.length]);
+    const netimLayout = getNetimRouteLayout(netims.length);
+    const pathNodes = useMemo(() => routeLayout.positions.map((_, index) => {
+        const mob = routeMobs[index];
+        return { id: mob ? String(mob.idMob) : `empty-${index}`, available: mob ? availability?.[mob.idMob] ?? true : false };
+    }), [routeMobs, availability, routeLayout]);
 
     return (
         <section
             aria-labelledby="explore-zone-title"
-            className="absolute inset-x-[6%] inset-y-[8%] flex flex-col overflow-hidden rounded border border-[#80603a] bg-[#1b1512] bg-cover bg-center text-slate-100"
-            style={{ backgroundImage: `linear-gradient(#110d0bd9, #110d0bf2), url('${landscape}')` }}
+            className="absolute inset-x-[6%] top-[calc(4%+40px)] bottom-[8%] flex flex-col bg-transparent text-slate-100"
         >
-            <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#80603a] px-4 py-3">
-                <h2 id="explore-zone-title" className="font-metin text-xl text-amber-100">{name}</h2>
-                <button
-                    type="button"
-                    onClick={onBack}
-                    className="cursor-pointer rounded border border-[#b18853] bg-[#20160f] px-3 py-1.5 text-sm text-amber-100 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-amber-200"
-                >
-                    Volver al portal
-                </button>
-            </header>
-            <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
-                {mobs.length > 0 ? (
-                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12rem),1fr))] gap-3">
-                        {mobs.map((mob) => (
-                            <li key={mob.idMob}>
-                                <ZoneMobCard mob={mob} onOpen={() => setSelectedMob(mob)} />
-                            </li>
-                        ))}
-                    </ul>
+            <h2
+                id="explore-zone-title"
+                className="pointer-events-none absolute left-1/2 top-3 z-20 grid aspect-[30/7] w-[clamp(180px,32vw,320px)] max-w-[80%] -translate-x-1/2 -translate-y-1/2 place-items-center bg-[url('/explorar/map-name-plate.png')] bg-[length:90%_90%] bg-center bg-no-repeat px-7 text-center font-metin text-base leading-tight text-[#3c2918] sm:text-lg"
+            >
+                <span className="relative top-[3.5px]">{name}</span>
+            </h2>
+            <div className="relative min-h-0 flex-1 isolate">
+                <img
+                    src="/explorar/marco-explorar.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+                />
+            <div
+                className="custom-scrollbar absolute inset-x-[2.8%] inset-y-[5.2%] overflow-x-hidden overflow-y-auto rounded-[18px] p-4"
+                style={zoneId === "city1" ? {
+                    backgroundImage: "url('/explorar/bg/explorar-city1.jpeg')",
+                    backgroundSize: "100% auto",
+                    backgroundRepeat: "repeat-y",
+                    backgroundPosition: "center top",
+                    backgroundAttachment: "local",
+                } : undefined}
+            >
+                {routeMobs.length > 0 || netims.length > 0 ? (
+                    <div ref={pathsRef} className="explore-mob-map relative isolate">
+                        {routeMobs.length > 0 && <MobPaths containerRef={pathsRef} nodes={pathNodes} order="sequence" />}
+                        <ul className="explore-mob-map__nodes" style={{ height: Math.max(routeLayout.height, netimLayout.height) }}>
+                            {routeLayout.positions.map((position, index) => {
+                                const mob = routeMobs[index];
+                                return (
+                                <li key={pathNodes[index].id} aria-hidden={!mob || undefined} className="explore-mob-map__node" style={{ left: `${position.x * 100}%`, top: position.y }}>
+                                    {mob ? (
+                                        <ZoneMobCard mob={mob} available={pathNodes[index].available} selected={mob.idMob === activeMobId} onOpen={() => setSelectedMob(mob)} />
+                                    ) : (
+                                        <div className="zone-mob-card pointer-events-none invisible">
+                                            <div className="zone-mob-card__artwork">
+                                                <img src="/explorar/mob-base.png" alt="" className="zone-mob-card__base" />
+                                                <MobPathBeacon nodeId={pathNodes[index].id} available={false} />
+                                            </div>
+                                        </div>
+                                    )}
+                                </li>
+                                );
+                            })}
+                            {netims.map((netim, index) => (
+                                <li key={`netim-${netim.idMob}`} className="explore-mob-map__node" style={{ left: `${netimLayout.positions[index].x * 100}%`, top: netimLayout.positions[index].y }}>
+                                    <ZoneNetimCard netim={netim} available={availability?.[netim.idMob] ?? true} onOpen={() => setSelectedMob(netim)} />
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 ) : (
-                    <p className="text-sm text-slate-300">No hay enemigos disponibles en esta zona.</p>
+                    <p className="text-sm text-slate-300">No hay mobs disponibles en esta zona.</p>
                 )}
+            </div>
             </div>
             {selectedMob && (
                 <MobInfoModal

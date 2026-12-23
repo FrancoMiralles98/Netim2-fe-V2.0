@@ -1,0 +1,44 @@
+.explore-mob-map { --zone-mob-card-width: clamp(100px, 20vw, 200px); }
+.explore-mob-map__nodes { position: relative; margin-inline: calc(var(--zone-mob-card-width) / 2); }
+.explore-mob-map__node { position: absolute; width: var(--zone-mob-card-width); transform: translateX(-50%); }
+.explore-mob-paths { position: absolute; inset: 0; z-index: 0; overflow: visible; pointer-events: none; }
+.explore-mob-path__line { fill: none; stroke: #655b46; stroke-width: 2.5; stroke-dasharray: 7 11; stroke-linecap: round; }
+.explore-mob-path__halo { fill: none; stroke: transparent; stroke-width: 9; }
+.explore-mob-path__rim { fill: #31271c; stroke: #726045; stroke-width: 1.5; }
+.explore-mob-path.is-available .explore-mob-path__line {
+    stroke: #ffe8a3;
+    filter: drop-shadow(0 0 3px #eebd58);
+    animation: explore-path-flow 3.2s linear infinite;
+}
+.explore-mob-path.is-available .explore-mob-path__halo {
+    stroke: #eab958;
+    opacity: .3;
+    filter: blur(4px);
+    animation: explore-path-glow 2.4s ease-in-out infinite;
+}
+.explore-mob-path.is-available .explore-mob-path__rim { stroke: #d6ad61; filter: drop-shadow(0 0 5px #f3c565aa); }
+.explore-mob-path.is-available .explore-mob-path__marker { animation: explore-path-marker 2.4s ease-in-out infinite; }
+.explore-mob-path.is-locked .explore-mob-path__line {
+    stroke: #a6a18a;
+    stroke-width: 3;
+    opacity: .85;
+}
+.explore-mob-path.is-locked .explore-mob-path__halo {
+    stroke: #171c14;
+    stroke-width: 6;
+    stroke-dasharray: 7 11;
+    stroke-linecap: round;
+    opacity: .8;
+}
+.explore-mob-path.is-locked .explore-mob-path__rim {
+    stroke: #96917c;
+    fill: #33372b;
+}
+@keyframes explore-path-flow { to { stroke-dashoffset: -36; } }
+@keyframes explore-path-glow { 0%, 100% { opacity: .15; } 50% { opacity: .45; } }
+@keyframes explore-path-marker { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .explore-mob-path.is-available .explore-mob-path__line,
+    .explore-mob-path.is-available .explore-mob-path__halo,
+    .explore-mob-path.is-available .explore-mob-path__marker { animation: none; }
+}

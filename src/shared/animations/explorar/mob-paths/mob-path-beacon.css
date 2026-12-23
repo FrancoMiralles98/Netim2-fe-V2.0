@@ -1,0 +1,42 @@
+.mob-path-beacon {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 16px);
+    left: 50%;
+    width: 32px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    isolation: isolate;
+    border: 2px solid #ffe9a1;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 35%, #fffbd0 5%, #ffe997 44%, #ca963c 75%, #805221);
+    box-shadow: 0 2px 0 #98642f, 0 3px 4px #0008, inset 0 0 4px #fff5c6;
+    pointer-events: none;
+}
+.mob-path-beacon::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -13px -17px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ffe69b99, #edb94345 40%, transparent 72%);
+    opacity: .5;
+    animation: mob-path-beacon-glow 2.4s ease-in-out infinite;
+}
+.mob-path-beacon::after {
+    content: "";
+    position: absolute;
+    inset: 2px 3px;
+    border: 1px solid #fff9ca;
+    border-radius: inherit;
+    box-shadow: inset 0 0 3px #ffefac;
+}
+.mob-path-beacon[data-active="false"] {
+    border-color: #74664c;
+    background: radial-gradient(ellipse, #615640, #302a20);
+    box-shadow: 0 2px 0 #241c13, 0 3px 4px #0008;
+}
+.mob-path-beacon[data-active="false"]::before { display: none; }
+.mob-path-beacon[data-active="false"]::after { border-color: #8b7958; box-shadow: none; }
+@keyframes mob-path-beacon-glow { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .mob-path-beacon::before { animation: none; opacity: .7; } }

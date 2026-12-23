@@ -1,0 +1,45 @@
+.netim-arrival[data-phase="waiting"] {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.netim-arrival[data-phase="falling"] {
+    transform-origin: 50% 95%;
+    animation: netim-arrival-fall 1050ms both;
+    will-change: transform, opacity;
+}
+
+.netim-arrival > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+@keyframes netim-arrival-fall {
+    0% {
+        opacity: 0;
+        transform: translate(340px, -370px) rotate(12deg);
+        animation-timing-function: cubic-bezier(.5, .05, .85, .65);
+    }
+    8% { opacity: 1; }
+    80% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(-3deg);
+        animation-timing-function: ease-out;
+    }
+    90% {
+        transform: translate(0, -6px) rotate(1deg);
+        animation-timing-function: ease-in;
+    }
+    100% { opacity: 1; transform: translate(0, 0) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .netim-arrival[data-phase="falling"] { animation-duration: 1ms; }
+    @keyframes netim-arrival-fall {
+        from { opacity: 1; transform: none; }
+        to { opacity: 1; transform: none; }
+    }
+}

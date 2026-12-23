@@ -1,0 +1,24 @@
+.netim-aura {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    isolation: isolate;
+}
+
+.netim-aura__content {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.netim-aura__smoke {
+    position: absolute;
+    left: -25%;
+    top: -30%;
+    width: 150%;
+    height: 140%;
+    pointer-events: none;
+}
+
+.netim-aura__smoke--back { z-index: 0; }
+.netim-aura__smoke--front { z-index: 2; }

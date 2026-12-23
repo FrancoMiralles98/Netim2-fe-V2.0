@@ -16,6 +16,7 @@ allowBuilds:
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/36bdfabfaabc2815d4f7609c66d9a931a7d3a89a: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/37fc594be3d41ec7c50c6d5b27c129fc4fb6ab87: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/3ac2cef7b7d81b1e79429738bdd5f961bf089d27: false
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/3ca50be3eec12e8125bdfd70e8257ec43110aa11: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/4487ad5d2789ff9aeccf66bbb88acfe5943f2aea: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/4708e537acb4e1326075d3a60f93e544a3e9493f: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/4bf0d8395bd36150ca200077635f77c3de53cee9: false
@@ -65,6 +66,7 @@ allowBuilds:
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/debd7db8ba36db56b6e204d2b1c09ec2ec22d1fb: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/e0c38b54dedcee2f3d7dac2775a8e1d07aa271d9: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/e121b7a54be75fdb0b5aed2a5d22c329f061a714: false
+  netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/e45dd18b67b56d4a6cfd3630af8b12062846bd45: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/e96932f1b85eda637c2f5c8142be0e428b827156: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/ee58851ff71fd3c6fb09eebe6df46d28ff2b4b9e: false
   netim2-shared@https://codeload.github.com/FrancoMiralles98/netim2-shared/tar.gz/f4001dc59e66dd5d643954103a3782679df7f7a7: false

@@ -6,6 +6,7 @@ import { useCharacterSession } from "../characterSession/hooks/useCharacterSessi
 import { ExploreZoneDetails } from "./ExploreZoneDetails";
 import { ExploreZone } from "./ExploreZone";
 import { getMobsByUbicationRequest } from "./api/explore.services";
+import { filterDiscoveredMobs } from "./explore-discovery";
 
 const destinations = [
     { id: "city1", name: "Afueras de la ciudad", image: "pyungmoo.png", position: "60% center" },
@@ -28,7 +29,7 @@ interface ExplorarProps {
 }
 
 export const Explorar = ({ reino, onFight, isStartingFight }: ExplorarProps) => {
-    const { gameConfig } = useCharacterSession();
+    const { gameConfig, character } = useCharacterSession();
     const { showLoadingModal, closeLoadingModal } = useModal();
     const [destinationIndex, setDestinationIndex] = useState(0);
     const [mobs, setMobs] = useState<GetMobsByUbicationResponse | null>(null);
@@ -70,6 +71,9 @@ export const Explorar = ({ reino, onFight, isStartingFight }: ExplorarProps) => 
         }
     };
 
+    const discoveredIds = new Set(filterDiscoveredMobs(mobs ?? [], character?.discovery_world?.[destination.id] ?? 0).map(mob => mob.idMob));
+    const availability = Object.fromEntries((mobs ?? []).map(mob => [mob.idMob, discoveredIds.has(mob.idMob)]));
+
     return (
         <section
             aria-labelledby="explorar-title"
@@ -78,7 +82,7 @@ export const Explorar = ({ reino, onFight, isStartingFight }: ExplorarProps) => 
         >
             <h2 id="explorar-title" className="sr-only">Explorar</h2>
             {mobs !== null ? (
-                <ExploreZone name={destination.name} landscape={portalLandscape} mobs={mobs} onBack={() => setMobs(null)} onFight={onFight} isStartingFight={isStartingFight} />
+                <ExploreZone zoneId={destination.id} name={destination.name} mobs={mobs} availability={availability} onBack={() => setMobs(null)} onFight={onFight} isStartingFight={isStartingFight} />
             ) : (
                 <>
                     <img

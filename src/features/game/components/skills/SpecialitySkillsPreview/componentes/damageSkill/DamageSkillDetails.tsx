@@ -51,7 +51,7 @@ export const DamageSkillDetails = ({ skill, criticalDamageMultiplier }: DamageSk
     
     return (
         <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1.45fr_1fr] gap-4">
-            <SkillDescriptionPanel mastery={skill.mastery}>
+            <SkillDescriptionPanel mastery={skill.mastery} lv={skill.lv}>
                 <div className="mb-3 flex flex-wrap justify-end gap-2" aria-label="Tipos de daño y efectos">
                     <span
                         className={`rounded-full border bg-transparent px-3 py-1 text-xs font-semibold text-slate-200 ${DAMAGE_TYPE_BADGES[damageType].className}`}

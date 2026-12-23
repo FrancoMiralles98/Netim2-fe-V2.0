@@ -104,8 +104,8 @@ export const SpecialitySkillsPreview = ({ character, skills, criticalDamageMulti
                                 type="button"
                                 aria-pressed={selectedSkill?.id === skill.id}
                                 onClick={() => setSelectedSkillId(skill.id)}
-                                className={`flex min-w-0 bg-[#101214]/90 flex-1 cursor-pointer flex-col items-center gap-[0.5] rounded-sm bg-[length:100%_100%] bg-no-repeat px-2 py-7 text-center ${selectedSkill?.id === skill.id ? "text-amber-300" : "text-slate-200"}`}
-                                style={{ backgroundImage: `url('/modal/skills/marc-icon-${skill.mastery}.png')` }}
+                                className={`flex min-w-0 bg-[#101214]/90 flex-1 cursor-pointer flex-col items-center gap-[0.5] rounded-sm border bg-[length:100%_100%] bg-no-repeat px-2 py-7 text-center ${skill.lv === 0 ? "border-slate-500/40" : "border-transparent"} ${selectedSkill?.id === skill.id ? "text-amber-300" : "text-slate-200"}`}
+                                style={{ backgroundImage: skill.lv === 0 ? undefined : `url('/modal/skills/marc-icon-${skill.mastery}.png')` }}
                             >
                                 <span className="grid h-17 w-14 place-items-center">
                                     <SkillMasteryIcon src={getSkillIconPath(skill.id, skill.mastery)} alt="" mastery={skill.mastery} />
@@ -122,7 +122,7 @@ export const SpecialitySkillsPreview = ({ character, skills, criticalDamageMulti
                         <AuraSkillDetails key={selectedSkill.id} skill={selectedSkill} />
                     ) : selectedSkill ? (
                         <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1.45fr_1fr] gap-4">
-                            <SkillDescriptionPanel mastery={selectedSkill.mastery}>
+                            <SkillDescriptionPanel mastery={selectedSkill.mastery} lv={selectedSkill.lv}>
                                 <div className="flex items-center gap-4">
                                     <img src={getSkillIconPath(selectedSkill.id, selectedSkill.mastery)} alt="" className="h-16 w-16 border border-amber-200/60 object-contain" />
                                     <div>

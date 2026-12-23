@@ -13,7 +13,7 @@ export const AuraSkillDetails = ({ skill }: { skill: SkillAura }) => {
 
     return (
         <div className="mt-4 grid min-h-0 flex-1 grid-cols-[1.45fr_1fr] gap-4">
-            <SkillDescriptionPanel mastery={skill.mastery}>
+            <SkillDescriptionPanel mastery={skill.mastery} lv={skill.lv}>
                 <div className="mb-3 flex justify-end">
                     <span className="rounded-full border border-cyan-400 bg-transparent px-3 py-1 text-xs font-semibold text-slate-200">Aura</span>
                 </div>
